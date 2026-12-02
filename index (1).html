@@ -1,0 +1,1040 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIVED — project documentation</title>
+<meta name="description" content="LIVED: an interactive exploration of how we experience, remember, and assign meaning to the moments that make up our lives. Project documentation by Abigail Alemayehu.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='white'/%3E%3Ctext x='34' y='52' font-family='Georgia,serif' font-size='54' text-anchor='middle' fill='%23151515'%3EL.%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter+Tight:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}a{color:#151515}a:hover{color:#6B6B66}
+.L-root{position:relative;height:100vh;overflow-y:auto;overflow-x:hidden}
+.L-hdr{position:sticky;top:0;z-index:30;background:#FFFFFF;border-bottom:1px solid #151515;transition:height 1500ms cubic-bezier(.76,0,.18,1)}
+.L-mark{position:absolute;top:50%;transform:translateY(-52%);margin:0;padding:0;border:none;background:none;cursor:pointer;color:#151515;white-space:nowrap;font-family:'Instrument Serif',serif;font-weight:400;line-height:.8;transition:font-size 1500ms cubic-bezier(.76,0,.18,1),left 1500ms cubic-bezier(.76,0,.18,1),letter-spacing 1500ms cubic-bezier(.76,0,.18,1)}
+.L-ch{display:inline-block;animation:chIn 900ms cubic-bezier(.2,.8,.2,1) both}@keyframes chIn{from{opacity:0;transform:translateY(40%) scaleY(1.4);filter:blur(10px)}}
+.L-fadeo{transition:opacity 500ms}.L-fadei{transition:opacity 700ms 1100ms}
+.L-body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:56px;max-width:1380px;margin:0 auto;padding:0 40px 120px;box-sizing:border-box}
+.L-rail{position:sticky;top:100px;height:calc(100vh - 150px);margin-top:60px}
+.sec{scroll-margin-top:84px;padding:96px 0 40px;border-top:1px solid #151515}
+.pf{background:#FFFFFF;padding:6.5%;box-shadow:0 14px 34px rgba(40,32,24,0.16);outline:1px solid rgba(21,21,21,0.12)}.pf canvas{display:block;width:100%;height:auto;aspect-ratio:150/188}
+.fl{animation:fl 9s ease-in-out infinite alternate}@keyframes fl{from{transform:translateY(-7px)}to{transform:translateY(7px)}}
+.enter{animation:enter 900ms cubic-bezier(.2,.8,.2,1) both}@keyframes enter{from{opacity:0;transform:translateY(40px)}}
+@supports (animation-timeline: view()){.rv{animation:rvUp linear both;animation-timeline:view();animation-range:entry 0% entry 85%}.tw{animation:tw linear both;animation-timeline:view();animation-range:entry 0% cover 35%}.stretch{animation:stretch linear both;animation-timeline:view();animation-range:entry 30% cover 60%}.fade{animation:fade linear both;animation-timeline:view();animation-range:entry 40% cover 75%}}
+@keyframes rvUp{from{opacity:0;transform:translateY(50px)}}@keyframes tw{from{letter-spacing:.32em;opacity:.15}}@keyframes stretch{to{transform:scaleY(1.8)}}@keyframes fade{to{opacity:.3;filter:blur(2px) grayscale(.5)}}
+.strip-b{transition:transform 500ms cubic-bezier(.2,.8,.2,1)}.strip-b:hover{transform:translateY(-14px)}
+.rl{transition:color 400ms}.rl:hover{color:#151515 !important}.row:hover{background:#F6F6F4 !important}
+.flip{transition:transform 1000ms cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}.face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.blurhov{filter:blur(6px);opacity:.85;transition:filter 500ms,opacity 500ms}.blurhov:hover{filter:none;opacity:1}
+.pt{transition:transform 800ms cubic-bezier(.2,.8,.2,1),opacity 600ms}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #151515;outline-offset:3px}input[type=range]{accent-color:#151515;width:100%}
+@media (max-width:900px){.L-body{grid-template-columns:minmax(0,1fr);padding:0 16px 80px}.L-rail,.L-time{display:none}.L-hnav{gap:14px !important;right:16px !important}.sec{padding-top:64px}.sec-hd .fl{width:76px !important}.L-strip{height:auto !important}.ar-fig{flex-basis:44% !important}.iv-row,.iv-ask{grid-template-columns:minmax(0,1fr) !important;gap:10px !important}.proc{grid-template-columns:minmax(0,1fr) !important;gap:20px !important}.proc-screen-col{order:-1}.proc-screen{top:64px !important;z-index:5;background:#FFFFFF;padding-bottom:8px}}
+@media (prefers-reduced-motion:reduce){.fl,.enter,.rv,.tw,.stretch,.fade,.L-ch{animation:none !important}.L-hdr,.L-mark,.pt{transition:none !important}}
+</style>
+<style>body{margin:0}</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+<div class="L-root" onScroll="{{onScroll}}" style="background: #FFFFFF; color: #151515; font-family: 'Inter Tight', system-ui, sans-serif; font-size: 13px; line-height: 1.45">
+
+  <!-- header: holds the intro, then shrinks into a bar -->
+  <header class="L-hdr" onClick="{{skip}}" style="height: {{hdrH}}">
+    <button class="L-mark" onClick="{{toTop}}" aria-label="LIVED, back to the top" style="left: {{markL}}; font-size: {{markFs}}; letter-spacing: {{markLs}}"><sc-for list="{{word}}" as="c" hint-placeholder-count="6"><span class="L-ch" style="animation-delay: {{c.d}}">{{c.ch}}</span></sc-for></button>
+    <div class="L-fadeo" aria-hidden="true" style="position: absolute; left: 3vw; right: 3vw; bottom: 4vh; display: flex; justify-content: space-between; gap: 16px; font: 400 11px 'JetBrains Mono', monospace; opacity: {{introOp}}; pointer-events: none">
+      <span>TIME, AS IT WAS LIVED — NOT AS IT WAS MEASURED</span><span>ABIGAIL ALEMAYEHU · DES 112 · FALL 2026</span>
+    </div>
+    <div class="L-fadeo" aria-hidden="true" style="position: absolute; left: 3vw; top: 4vh; font: 400 11px 'JetBrains Mono', monospace; opacity: {{introOp}}; pointer-events: none">(PROJECT DOCUMENTATION)</div>
+    <nav class="L-hnav L-fadei" aria-label="Project links" style="position: absolute; right: 28px; top: 50%; transform: translateY(-50%); display: flex; gap: 22px; align-items: center; opacity: {{navOp}}">
+      <span class="L-time" style="font: 400 11px 'JetBrains Mono', monospace; color: rgba(21,21,21,0.7)">MEASURED {{clock}} · LIVED {{livedCount}}/07</span>
+      <a href="https://des112-f26.github.io/lived/" style="text-decoration: none">Live demo ↗</a>
+      <a href="https://github.com/des112-f26/lived" style="text-decoration: none">GitHub ↗</a>
+      <a href="https://www.are.na/ui-ux-uc-davis-v4s7pns60my/the-art-of-passing" style="text-decoration: none">Are.na ↗</a>
+    </nav>
+  </header>
+
+  <div class="L-body">
+    <!-- left: an uneven clock — the sections are spaced the way they felt, not the way they measure -->
+    <nav class="L-rail" aria-label="Sections">
+      <span style="display: block; font: 400 11px 'JetBrains Mono', monospace; margin-bottom: 14px">THE TIMELINE<br><span style="color: rgba(21,21,21,0.6)">spaced as it felt</span></span>
+      <div style="position: absolute; left: 6px; top: 52px; bottom: 0; width: 1px; background: rgba(21,21,21,0.2)"></div>
+      <div style="position: absolute; left: 6px; top: 52px; width: 1px; height: calc((100% - 52px) * {{prog}} / 100); background: #151515; transition: height 300ms"></div>
+      <div style="position: absolute; left: 0; right: 0; top: 52px; bottom: 0">
+        <sc-for list="{{rail}}" as="r" hint-placeholder-count="7">
+          <button class="rl" onClick="{{r.go}}" aria-current="{{r.cur}}" style="position: absolute; left: 0; top: {{r.top}}; display: flex; gap: 12px; align-items: flex-start; padding: 0; border: none; background: none; cursor: pointer; text-align: left; color: {{r.col}}">
+            <span aria-hidden="true" style="flex: 0 0 auto; width: 13px; height: 13px; display: flex; align-items: center; justify-content: center"><span style="width: {{r.sz}}; height: {{r.sz}}; border-radius: 50%; border: 1px solid #151515; background: {{r.dot}}; transition: all 400ms"></span></span>
+            <span style="display: flex; flex-direction: column"><span style="font: 400 11px 'JetBrains Mono', monospace">({{r.num}})</span><span style="font: 400 20px/1.05 'Instrument Serif', serif">{{r.title}}</span></span>
+          </button>
+        </sc-for>
+      </div>
+    </nav>
+
+    <main style="min-width: 0">
+      <!-- 01: the statement -->
+      <section data-sec="0" class="sec" aria-label="LIVED" style="border-top: none; padding-top: 72px">
+        <span style="display: block; font: 400 11px 'JetBrains Mono', monospace; margin-bottom: 28px">(01) — INTRODUCTION</span>
+        <h1 style="margin: 0; font-weight: 400; line-height: .95">
+          <span style="display: block; font: 400 clamp(64px, 8.5vw, 150px)/0.9 'Instrument Serif', serif; letter-spacing: -0.03em">Time is</span>
+          <span style="display: block; margin: 18px 0 22px 4px; font: 400 clamp(15px, 1.8vw, 28px)/1 'JetBrains Mono', monospace; letter-spacing: 0.95em">MEASURED EQUALLY,</span>
+          <span style="display: block; padding-left: 22%; font: 400 clamp(64px, 8.5vw, 150px)/0.9 'Instrument Serif', serif; letter-spacing: -0.03em">but never</span>
+          <span style="display: block; font: italic 400 clamp(70px, 9.5vw, 170px)/1 'Instrument Serif', serif; letter-spacing: -0.02em; white-space: nowrap"><sc-for list="{{exp}}" as="x" hint-placeholder-count="11"><span style="font-size: {{x.fs}}">{{x.ch}}</span></sc-for></span>
+          <span style="display: block; text-align: right; font: italic 400 clamp(64px, 8.5vw, 150px)/0.9 'Instrument Serif', serif; letter-spacing: -0.03em">equally.</span>
+        </h1>
+
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 40px; margin-top: 72px; align-items: end">
+          <p style="margin: 0; font: italic 400 34px/1.1 'Instrument Serif', serif; height: 123px">A collection of moments that made you.</p>
+          <div style="display: flex; flex-direction: column; gap: 20px">
+            <p style="margin: 0; font-size: 17px; line-height: 1.55">An interactive exploration of how we experience, remember, and assign meaning to the moments that make up our lives.</p>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap">
+              <a href="https://des112-f26.github.io/lived/" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: #151515; color: #FFFFFF; font: 600 14px 'Inter Tight', sans-serif; text-decoration: none">Explore LIVED ↗</a>
+              <a href="https://github.com/des112-f26/lived" style="display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid #151515; font: 600 14px 'Inter Tight', sans-serif; text-decoration: none">GitHub repository ↗ </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- measured ticks vs lived paintings -->
+        <div style="margin-top: 96px">
+          <div style="display: flex; justify-content: space-between; font: 400 11px 'JetBrains Mono', monospace"><span>SEVEN MOMENTS OF THIS PROJECT</span><span>click one to go there</span></div>
+          <div class="L-strip" style="display: flex; align-items: flex-end; gap: 1.4%; height: 300px; margin-top: 18px">
+            <sc-for list="{{strip}}" as="p" hint-placeholder-count="7">
+              <button class="strip-b" onClick="{{p.go}}" aria-label="Go to ({{p.num}}) {{p.title}}" style="flex: 0 0 {{p.w}}; padding: 0; border: none; background: none; cursor: pointer; text-align: left">
+                <span style="display: block; margin-bottom: 6px; font: 400 11px 'JetBrains Mono', monospace">({{p.num}})</span>
+                <div class="fl" style="animation-delay: {{p.d}}"><div class="pf" style="transform: rotate({{p.r}})"><canvas data-pt="{{p.pt}}"></canvas></div></div>
+              </button>
+            </sc-for>
+          </div>
+          <div aria-hidden="true" style="position: relative; height: 34px; margin-top: 22px; border-top: 1px solid #151515">
+            <sc-for list="{{ticks}}" as="t" hint-placeholder-count="13"><span style="position: absolute; left: {{t.x}}; top: 0; width: 1px; height: 8px; background: #151515"></span><span style="position: absolute; left: {{t.x}}; top: 12px; transform: translateX(-50%); font: 400 10px 'JetBrains Mono', monospace">{{t.lab}}</span></sc-for>
+          </div>
+          <div style="display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font: 400 11px 'JetBrains Mono', monospace; color: rgba(21,21,21,0.7)"><span>ABOVE: HOW LONG EACH PART FELT</span><span>BELOW: THE CLOCK, EVENLY SPACED</span></div>
+        </div>
+      </section>
+
+      <section data-sec="1" class="sec" aria-label="THE QUESTION">
+        <div class="sec-hd" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 40px">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font: 400 11px 'JetBrains Mono', monospace">(02) — THE QUESTION</span>
+            <span style="font: italic 400 22px/1.1 'Instrument Serif', serif; color: rgba(21,21,21,0.75)">Measured vs. lived</span>
+          </div>
+          <div class="fl" aria-hidden="true" style="flex: 0 0 auto; width: 110px; transform: rotate(2.5deg)"><div class="pf"><canvas data-pt="{{pt2}}"></canvas></div></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 56px">
+          <h3 class="tw" style="margin: 0; font: 400 clamp(50px, 5.6vw, 104px)/0.9 'Instrument Serif', serif; letter-spacing: -0.02em">What if we measured time <em>differently?</em></h3>
+          <div style="display: flex; flex-direction: column; gap: 20px">
+            <p style="margin: 0; max-width: 620px; font: 400 26px/1.25 'Instrument Serif', serif">An hour spent waiting can feel endless, while an afternoon with someone we love can feel like minutes. A brief conversation can occupy more space in our memories than an entire week.</p>
+            <div>
+            <button onClick="{{m2T}}" aria-expanded="{{m2E}}" style="cursor: pointer; display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0; border: none; background: none; font: 400 11px 'JetBrains Mono', monospace"><span aria-hidden="true" style="display: inline-flex; width: 22px; height: 22px; border: 1px solid #151515; border-radius: 50%; align-items: center; justify-content: center; transform: rotate({{m2R}}); transition: transform 500ms">+</span>{{m2L}}</button>
+            <sc-if value="{{m2}}" hint-placeholder-val="{{false}}"><div class="enter" style="max-width: 600px; padding-top: 12px; display: flex; flex-direction: column; gap: 14px; font-size: 15px; line-height: 1.6"><p style="margin: 0">Time is often understood through clocks, calendars, schedules and deadlines. These systems help us organize our lives, but they do not necessarily reflect how we experience them. This made me question whether time could be represented through something other than numbers. Rather than focusing on how efficiently people spend their time, LIVED encourages people to reflect on how their time is lived.</p><p style="margin: 0">Instead of encouraging users to accomplish more, it encourages them to notice more.</p></div></sc-if>
+          </div>
+          </div>
+          <div class="rv" style="border-top: 1px solid #151515; padding-top: 14px; display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: baseline">
+            <span style="font: 400 11px 'JetBrains Mono', monospace">DESIGNED FOR</span>
+            <span style="font: 400 26px/1.1 'Instrument Serif', serif">Students and young adults <em>with busy, changing lives.</em></span>
+          </div>
+          <div class="rv">
+            <div style="display: flex; justify-content: space-between; font: 400 11px 'JetBrains Mono', monospace"><span>THE SAME HOUR, TWO CLOCKS</span><span>← drag →</span></div>
+            <div style="position: relative; margin-top: 10px; height: 240px; overflow: hidden; border: 1px solid #151515; user-select: none">
+              <div style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 28px"><span style="font: 400 11px 'JetBrains Mono', monospace">MEASURED</span><span style="font: 400 clamp(56px, 7vw, 120px)/1 'JetBrains Mono', monospace; letter-spacing: -0.04em">60:00</span></div>
+              <div style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; padding: 0 28px; background: #151515; color: #FFFFFF; clip-path: inset(0 0 0 {{splitPct}})"><span style="font: 400 11px 'JetBrains Mono', monospace">EXPERIENCED</span><span style="font: italic 400 clamp(60px, 7.6vw, 130px)/1 'Instrument Serif', serif">a blink.</span></div>
+              <div aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: {{splitPct}}; width: 1px; background: #151515; outline: 1px solid #FFFFFF; pointer-events: none"><span style="position: absolute; top: 50%; left: -20px; width: 40px; height: 40px; margin-top: -20px; border-radius: 50%; background: #FFFFFF; border: 1px solid #151515; display: flex; align-items: center; justify-content: center; font: 400 12px 'JetBrains Mono', monospace">↔</span></div>
+              <input type="range" min="0" max="100" value="{{split}}" onInput="{{onSplit}}" aria-label="Compare measured and experienced time" style="position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize">
+            </div>
+          </div>
+          <div class="rv" style="border-top: 1px solid #151515; padding-top: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; align-items: baseline">
+            <span style="font: 400 11px 'JetBrains Mono', monospace">THREE DIMENSIONS OF TIME</span>
+            <span style="font: italic 400 22px/1.2 'Instrument Serif', serif">One brief conversation, read three ways.</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px">
+            <figure class="rv" style="margin: 0; display: flex; flex-direction: column; gap: 14px; border-top: 1px solid #151515; padding-top: 12px">
+              <span style="font: 400 11px 'JetBrains Mono', monospace">(a) MEASURED</span>
+              <div style="height: 300px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; background: #FAFAF8">
+                <div class="pf" style="width: 38%; margin-bottom: 18px"><canvas data-pt="people|12|0.1|0.3|0.4|2|0|0"></canvas></div>
+              </div>
+              <div aria-hidden="true" style="height: 6px; background: rgba(21,21,21,0.1)"><div style="height: 6px; width: 8%; background: #151515"></div></div>
+              <span style="font: 400 10px 'JetBrains Mono', monospace; color: rgba(21,21,21,0.7)">ON THE CLOCK · 20 MIN</span>
+              <figcaption><b style="font: 400 32px/1 'Instrument Serif', serif">Measured</b><p style="margin: 6px 0 0; font-size: 14px; line-height: 1.5">How long it actually lasted: twenty minutes, the same as any other twenty minutes.</p></figcaption>
+            </figure>
+            <figure class="rv" style="margin: 0; display: flex; flex-direction: column; gap: 14px; border-top: 1px solid #151515; padding-top: 12px">
+              <span style="font: 400 11px 'JetBrains Mono', monospace">(b) EXPERIENCED</span>
+              <div style="height: 300px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; background: #FAFAF8">
+                <div class="pf" style="width: 38%; margin-bottom: 18px"><canvas data-pt="people|12|0.95|0.3|0.4|5|0|0"></canvas></div>
+              </div>
+              <div aria-hidden="true" style="height: 6px; background: rgba(21,21,21,0.1)"><div style="height: 6px; width: 55%; background: #151515"></div></div>
+              <span style="font: 400 10px 'JetBrains Mono', monospace; color: rgba(21,21,21,0.7)">AS IT FELT · EXAMPLE</span>
+              <figcaption><b style="font: 400 32px/1 'Instrument Serif', serif"><em>Experienced</em></b><p style="margin: 6px 0 0; font-size: 14px; line-height: 1.5">How long it felt. In LIVED, a moment that felt longer paints with longer, stretched bands.</p></figcaption>
+            </figure>
+            <figure class="rv" style="margin: 0; display: flex; flex-direction: column; gap: 14px; border-top: 1px solid #151515; padding-top: 12px">
+              <span style="font: 400 11px 'JetBrains Mono', monospace">(c) REMEMBERED</span>
+              <div style="height: 300px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; background: #FAFAF8">
+                <div class="pf" style="width: 64%; margin-bottom: 18px; opacity: 0.82; filter: saturate(0.75)"><canvas data-pt="people|12|0.5|0.3|0.6|3|0|0"></canvas></div>
+              </div>
+              <div aria-hidden="true" style="height: 6px; background: rgba(21,21,21,0.1)"><div style="height: 6px; width: 85%; background: #151515"></div></div>
+              <span style="font: 400 10px 'JetBrains Mono', monospace; color: rgba(21,21,21,0.7)">IN MEMORY · EXAMPLE</span>
+              <figcaption><b style="font: 400 32px/1 'Instrument Serif', serif">Remembered</b><p style="margin: 6px 0 0; font-size: 14px; line-height: 1.5">How meaningful it becomes afterward: softer with time, yet it takes up more space than the week around it.</p></figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section data-sec="2" class="sec" aria-label="RESEARCH">
+        <div class="sec-hd" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 40px">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font: 400 11px 'JetBrains Mono', monospace">(03) — RESEARCH</span>
+            <span style="font: italic 400 22px/1.1 'Instrument Serif', serif; color: rgba(21,21,21,0.75)">People, cultures, Are.na</span>
+          </div>
+          <div class="fl" aria-hidden="true" style="flex: 0 0 auto; width: 110px; transform: rotate(-3deg)"><div class="pf"><canvas data-pt="{{pt3}}"></canvas></div></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 56px">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <span style="font: 400 11px 'JetBrains Mono', monospace; letter-spacing: 0.08em">(A) · INTERVIEWS</span>
+            <h3 class="tw" style="margin: 0; font: 400 clamp(44px, 4.6vw, 80px)/1 'Instrument Serif', serif; letter-spacing: -0.02em">Four conversations about time</h3>
+          </div>
+          <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; max-width: 640px">
+            <sc-for list="{{questions}}" as="q" hint-placeholder-count="5"><li style="display: grid; grid-template-columns: 34px minmax(0, 1fr); font-size: 15px; line-height: 1.5"><span style="font: 400 11px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 2px">Q{{q.k}}</span><span>{{q.t}}</span></li></sc-for>
+          </ol>
+          <div style="border-top: 1px solid #151515">
+            <sc-for list="{{interviews}}" as="iv" hint-placeholder-count="4">
+              <div style="border-bottom: 1px solid rgba(21,21,21,0.2)">
+                <button onClick="{{iv.toggle}}" aria-expanded="{{iv.exp}}" class="iv-row" style="cursor: pointer; width: 100%; display: grid; grid-template-columns: 180px minmax(0, 1fr) 24px; gap: 8px 32px; align-items: baseline; padding: 22px 0; border: none; background: none; text-align: left; color: #151515">
+                  <span style="display: flex; flex-direction: column; gap: 2px"><span style="font: 400 30px/1 'Instrument Serif', serif">{{iv.name}}</span><span style="font: 400 11px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.65)">{{iv.who}}</span></span>
+                  <span style="font: italic 400 22px/1.3 'Instrument Serif', serif; color: rgba(21,21,21,0.85)">“{{iv.quote}}”</span>
+                  <span aria-hidden="true" style="font: 300 22px/1 'Inter Tight', sans-serif; text-align: right">{{iv.sign}}</span>
+                </button>
+                <sc-if value="{{iv.open}}" hint-placeholder-val="{{false}}">
+                  <div class="enter iv-row" style="display: grid; grid-template-columns: 180px minmax(0, 1fr) 24px; gap: 8px 32px; padding: 0 0 28px">
+                    <span></span>
+                    <div style="display: flex; flex-direction: column; gap: 16px; max-width: 640px">
+                      <sc-for list="{{iv.answers}}" as="ans" hint-placeholder-count="5">
+                        <p style="margin: 0; display: grid; grid-template-columns: 34px minmax(0, 1fr); font-size: 15px; line-height: 1.6"><span style="font: 400 11px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">Q{{ans.k}}</span><span>{{ans.a}}</span></p>
+                      </sc-for>
+                      <p style="margin: 6px 0 0; display: grid; grid-template-columns: 34px minmax(0, 1fr); font-size: 15px; line-height: 1.6"><span style="font: 400 11px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">→</span><span style="color: rgba(21,21,21,0.75)">{{iv.learned}}</span></p>
+                    </div>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <div class="rv" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; border-top: 1px solid #151515; padding-top: 18px">
+            <sc-for list="{{themesFound}}" as="t" hint-placeholder-count="4"><div><span style="font: 400 11px 'JetBrains Mono', monospace">THEME {{t.n}}</span><p style="margin: 6px 0 0; font: 400 30px/1 'Instrument Serif', serif">{{t.a}} <em>{{t.b}}</em></p></div></sc-for>
+          </div>
+
+          <h3 class="rv" style="margin: 60px 0 0; font: 400 clamp(46px, 5vw, 92px)/0.92 'Instrument Serif', serif; letter-spacing: -0.02em">Five clocks <em>that aren’t clocks</em></h3>
+          <div>
+            <button onClick="{{m3T}}" aria-expanded="{{m3E}}" style="cursor: pointer; display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0; border: none; background: none; font: 400 11px 'JetBrains Mono', monospace"><span aria-hidden="true" style="display: inline-flex; width: 22px; height: 22px; border: 1px solid #151515; border-radius: 50%; align-items: center; justify-content: center; transform: rotate({{m3R}}); transition: transform 500ms">+</span>{{m3L}}</button>
+            <sc-if value="{{m3}}" hint-placeholder-val="{{false}}"><div class="enter" style="max-width: 600px; padding-top: 12px; display: flex; flex-direction: column; gap: 14px; font-size: 15px; line-height: 1.6"><p style="margin: 0">How people give time meaning through observation, relationships, rituals and memory. These examples do not imply that everyone in a culture experiences time identically; they offer specific practices that challenge a purely numerical understanding of time.</p></div></sc-if>
+          </div>
+          <div style="border-top: 1px solid #151515">
+          <sc-for list="{{cultures}}" as="c" hint-placeholder-count="5">
+            <div style="border-bottom: 1px solid #151515">
+              <button class="row" onClick="{{c.toggle}}" aria-expanded="{{c.exp}}" style="cursor: pointer; width: 100%; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 14px 4px; border: none; background: transparent; text-align: left; transition: background 300ms">
+                <span style="font: 400 11px 'JetBrains Mono', monospace">({{c.num}})</span>
+                <span style="display: flex; flex-direction: column; gap: 2px"><span style="font: 400 11px 'JetBrains Mono', monospace; color: rgba(21,21,21,0.7)">{{c.place}}</span><span style="font: 400 clamp(24px, 2.4vw, 34px)/1.05 'Instrument Serif', serif">{{c.title}}</span></span>
+                <span aria-hidden="true" style="font: 300 30px/1 'Inter Tight', sans-serif; transform: rotate({{c.rot2}}); transition: transform 600ms">+</span>
+              </button>
+              <sc-if value="{{c.open}}" hint-placeholder-val="{{false}}">
+                <div class="enter" style="display: flex; flex-wrap: wrap; gap: 24px; padding: 6px 4px 28px 64px">
+                  <div class="pf" style="flex: 0 0 auto; width: 200px; align-self: flex-start; transform: rotate({{c.rot}})"><img src="{{c.img}}" alt="{{c.alt}}" style="display: block; width: 100%; height: auto"></div>
+                  <div style="flex: 1 1 260px; max-width: 560px; display: flex; flex-direction: column; gap: 10px">
+                    <p style="margin: 0; font-size: 14px; line-height: 1.6">{{c.body}}</p>
+                    <p style="margin: 0; font: italic 400 19px/1.3 'Instrument Serif', serif">→ LIVED: {{c.link}}</p>
+                    <sc-if value="{{c.hasRef}}" hint-placeholder-val="{{true}}"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.6)">NOTE {{c.ref}}</span></sc-if>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+          </div>
+          <p class="rv" style="margin: 0; padding-top: 22px; border-top: 1px solid #151515; font: 400 clamp(36px, 3.6vw, 60px)/1 'Instrument Serif', serif">Transformation. <em>Irreversibility.</em> Subjectivity.</p>
+
+          <div id="arena" class="rv" style="margin-top: 60px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+            <h3 style="margin: 0; font: 400 clamp(46px, 5vw, 92px)/0.92 'Instrument Serif', serif; letter-spacing: -0.02em">The board, <em>by mood</em></h3>
+            <a href="https://www.are.na/ui-ux-uc-davis-v4s7pns60my/the-art-of-passing" style="display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; background: #151515; color: #FFFFFF; font: 600 14px 'Inter Tight', sans-serif; text-decoration: none">The Art of Passing on Are.na ↗</a>
+          </div>
+          <sc-for list="{{arena}}" as="g" hint-placeholder-count="3">
+            <div class="rv" style="border-top: 1px solid #151515; padding-top: 12px">
+              <div style="display: flex; flex-wrap: wrap; gap: 6px 24px; align-items: baseline"><span style="font: italic 400 30px 'Instrument Serif', serif">{{g.name}}</span><span style="font-size: 13px">{{g.desc}}</span><span style="margin-left: auto; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.06em">{{g.count}} IMAGES</span></div>
+              <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px 26px; margin-top: 22px">
+                <sc-for list="{{g.tiles}}" as="t" hint-placeholder-count="5">
+                  <figure class="ar-fig" style="margin: 0; flex: 0 1 {{t.w}}; min-width: 150px; margin-top: {{t.off}}; display: flex; flex-direction: column; gap: 8px">
+                    <div class="pf" style="transform: rotate({{t.rot}})"><img src="{{t.src}}" alt="{{t.alt}}" style="display: block; width: 100%; height: auto"></div>
+                    <figcaption style="display: flex; flex-direction: column; gap: 3px">
+                      <span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.06em">({{t.n}}) {{t.who}}</span>
+                      <span style="font: italic 400 17px/1.2 'Instrument Serif', serif">{{t.title}}</span>
+                      <span style="font-size: 12.5px; line-height: 1.45; color: rgba(21,21,21,0.78)">{{t.why}}</span>
+                      <span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.6)">NOTE {{t.ref}}</span>
+                    </figcaption>
+                  </figure>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+          <p style="margin: 0; font: 400 11px 'JetBrains Mono', monospace">15 of the 30 blocks on my board. Every image is on the full board → <a href="https://www.are.na/ui-ux-uc-davis-v4s7pns60my/the-art-of-passing">The Art of Passing on Are.na ↗</a></p>
+        </div>
+      </section>
+
+      <section data-sec="3" class="sec" aria-label="IDEAS">
+        <div class="sec-hd" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 40px">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font: 400 11px 'JetBrains Mono', monospace">(04) — IDEAS</span>
+            <span style="font: italic 400 22px/1.1 'Instrument Serif', serif; color: rgba(21,21,21,0.75)">Five sketches</span>
+          </div>
+          <div class="fl" aria-hidden="true" style="flex: 0 0 auto; width: 110px; transform: rotate(2.5deg)"><div class="pf"><canvas data-pt="{{pt4}}"></canvas></div></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 56px">
+          <h3 class="tw" style="margin: 0; font: 400 clamp(50px, 5.6vw, 104px)/0.9 'Instrument Serif', serif; letter-spacing: -0.02em">Five <em>sketches</em></h3>
+          <p style="margin: 0; font: italic 400 22px/1.3 'Instrument Serif', serif">Turn a card over to read it. Only the two that became LIVED are painted in colour.</p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 20px; perspective: 1600px">
+            <sc-for list="{{ideas}}" as="d" hint-placeholder-count="5">
+              <button onClick="{{d.flipIt}}" aria-pressed="{{d.flipped}}" aria-label="{{d.title}}, turn card" style="cursor: pointer; padding: 0; border: none; background: none; text-align: left; height: 380px; transform: translateY({{d.lift}})">
+                <div class="flip" style="position: relative; width: 100%; height: 100%; transform: rotateY({{d.turn}})">
+                  <div class="face" style="position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px; box-sizing: border-box; background: #FFFFFF; box-shadow: 0 14px 34px rgba(40,32,24,0.14); outline: 1px solid rgba(21,21,21,0.12)">
+                    <canvas data-pt="{{d.pt}}" style="display: block; width: 100%; height: auto; aspect-ratio: 150 / 188"></canvas>
+                    <span style="font: 400 22px/1.05 'Instrument Serif', serif">{{d.title}}</span>
+                    <span style="margin-top: auto; display: flex; justify-content: space-between; font: 400 10px 'JetBrains Mono', monospace"><span>({{d.num}})</span><span>{{d.tag}}</span></span>
+                  </div>
+                  <div class="face" style="position: absolute; inset: 0; transform: rotateY(180deg); display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 20px; box-sizing: border-box; background: #151515; color: #FFFFFF">
+                    <span style="font: 400 10px 'JetBrains Mono', monospace">({{d.num}}) {{d.title}}</span>
+                    <p style="margin: 0; font: 400 17px/1.35 'Instrument Serif', serif">{{d.body}}</p>
+                  </div>
+                </div>
+              </button>
+            </sc-for>
+          </div>
+          <div class="rv" style="margin-top: 40px; border-top: 1px solid #151515; padding-top: 22px">
+            <span style="font: 400 11px 'JetBrains Mono', monospace">THE CHOSEN DIRECTION</span>
+            <p style="margin: 10px 0 0; font: 400 clamp(36px, 3.8vw, 64px)/1 'Instrument Serif', serif"><em>The Shape of Your Time</em> + <em>The Archive of Passing Moments</em> = LIVED.</p>
+            <p style="margin: 14px 0 0; max-width: 560px; font-size: 15px; line-height: 1.6">The first offered a way to express individual experiences, while the second provided an environment for revisiting them. Together, they became LIVED.</p>
+          </div>
+        </div>
+      </section>
+
+      <section data-sec="4" class="sec" aria-label="PROCESS">
+        <div class="sec-hd" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 40px">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font: 400 11px 'JetBrains Mono', monospace">(05) — PROCESS</span>
+            <span style="font: italic 400 22px/1.1 'Instrument Serif', serif; color: rgba(21,21,21,0.75)">Designing by writing</span>
+          </div>
+          <div class="fl" aria-hidden="true" style="flex: 0 0 auto; width: 110px; transform: rotate(-3deg)"><div class="pf"><canvas data-pt="{{pt5}}"></canvas></div></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 56px">
+          <h3 class="tw" style="margin: 0; font: 400 clamp(50px, 5.6vw, 104px)/0.9 'Instrument Serif', serif; letter-spacing: -0.02em">Designed <em>by writing</em></h3>
+          <p style="margin: 0; max-width: 580px; font-size: 15px; line-height: 1.6">Designing through language allowed me to communicate not only visual preferences but also interaction, functionality and emotional intent. I evaluated generated prototypes and refined them through successive prompts.</p>
+          <div class="proc" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 48px">
+            <div style="border-top: 1px solid #151515">
+              <sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+                <article data-step="{{s.i}}" style="min-height: 58vh; padding: 28px 0 40px; border-bottom: 1px solid rgba(21,21,21,0.18); display: flex; flex-direction: column; gap: 14px; opacity: {{s.op}}; transition: opacity 500ms">
+                  <button onClick="{{s.pick}}" aria-current="{{s.on}}" style="cursor: pointer; display: flex; flex-direction: column; gap: 8px; padding: 0; border: none; background: none; text-align: left; color: #151515">
+                    <span style="font: 400 11px 'JetBrains Mono', monospace">VERSION ({{s.num}}) / 05</span>
+                    <span style="font: 400 clamp(34px, 3.2vw, 52px)/1 'Instrument Serif', serif">{{s.title}}</span>
+                  </button>
+                  <p style="margin: 0; max-width: 460px; font-size: 15px; line-height: 1.6">{{s.body}}</p>
+                  <div style="max-width: 460px; padding: 12px 14px; border: 1px solid #151515; font: 400 12px/1.6 'JetBrains Mono', monospace"><span style="display: block; margin-bottom: 6px; color: rgba(21,21,21,0.65)">SAMPLE PROMPT</span><span style="white-space: pre-line">{{s.prompt}}</span></div>
+                  <span style="font: 400 11px 'JetBrains Mono', monospace; color: rgba(21,21,21,0.65)">WHAT CHANGED → {{s.next}}</span>
+                </article>
+              </sc-for>
+            </div>
+            <div class="proc-screen-col">
+              <div class="proc-screen" style="position: sticky; top: 120px; display: flex; flex-direction: column; gap: 14px">
+                <div style="position: relative; aspect-ratio: 16 / 10.6; outline: 1px solid #151515; background: #FFFFFF; box-shadow: 0 24px 50px rgba(21,21,21,0.12); overflow: hidden">
+                  <sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+                    <div aria-hidden="{{s.hid}}" style="position: absolute; inset: 0; display: flex; flex-direction: column; opacity: {{s.scrOp}}; transform: translateY({{s.scrY}}); transition: opacity 600ms, transform 700ms cubic-bezier(.2,.8,.2,1)">
+                      <div style="display: flex; gap: 6px; align-items: center; padding: 9px 12px; border-bottom: 1px solid #151515; font: 400 10px 'JetBrains Mono', monospace"><span style="width: 8px; height: 8px; border-radius: 50%; border: 1px solid #151515"></span><span style="width: 8px; height: 8px; border-radius: 50%; border: 1px solid #151515"></span><span style="margin-left: 8px">({{s.num}}) {{s.title}}</span></div>
+                      <div style="position: relative; flex: 1; display: flex; align-items: center; justify-content: center; background: #F6F6F4">
+                        <img src="{{s.shot}}" alt="{{s.alt}}" style="position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); object-fit: contain">
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+                  <sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+                    <button onClick="{{s.pick}}" aria-label="Go to version {{s.num}}, {{s.title}}" style="cursor: pointer; padding: 8px 0 0; border: none; border-top: 2px solid {{s.bar}}; background: none; text-align: left; font: 400 10px 'JetBrains Mono', monospace; color: {{s.barTxt}}; transition: border-color 400ms, color 400ms">({{s.num}})</button>
+                  </sc-for>
+                </div>
+                <span style="font: 400 11px 'JetBrains Mono', monospace; color: rgba(21,21,21,0.7)">SCROLL THE LIST — THE SCREEN FOLLOWS</span>
+              </div>
+            </div>
+          </div>
+          <figure class="rv" style="margin: 40px 0 0; display: flex; flex-direction: column; gap: 14px">
+            <span style="font: 400 11px 'JetBrains Mono', monospace">KEY PROMPT FROM THE LIVED BRIEF</span>
+            <blockquote style="margin: 0; font: 400 clamp(40px, 4.4vw, 76px)/1 'Instrument Serif', serif; letter-spacing: -0.02em">“The central idea is that <em>not every moment</em> occupies the same amount of <em>space</em> in our lives.”</blockquote>
+            <figcaption style="max-width: 520px">I wanted interaction, movement and form to communicate meaning rather than exist as decoration.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section data-sec="5" class="sec" aria-label="THE APP">
+        <div class="sec-hd" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 40px">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font: 400 11px 'JetBrains Mono', monospace">(06) — THE APP</span>
+            <span style="font: italic 400 22px/1.1 'Instrument Serif', serif; color: rgba(21,21,21,0.75)">Recording &amp; identity</span>
+          </div>
+          <div class="fl" aria-hidden="true" style="flex: 0 0 auto; width: 110px; transform: rotate(2.5deg)"><div class="pf"><canvas data-pt="{{pt6}}"></canvas></div></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 56px">
+          <h3 class="tw" style="margin: 0; font: 400 clamp(50px, 5.6vw, 104px)/0.9 'Instrument Serif', serif; letter-spacing: -0.02em"><em>Introducing</em> LIVED.</h3>
+          <p style="margin: 0; max-width: 580px; font-size: 15px; line-height: 1.6">An archive of the moments that made you. LIVED is an interactive experience designed to help users capture personal moments, reflect on how they felt and explore the relationship between time and memory through abstract visual representations.</p>
+          <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+            <video src="assets/demo.mp4" poster="assets/poster.jpg" controls playsinline preload="metadata" aria-label="Screen recording of LIVED, one complete flow" style="display: block; width: 100%; height: auto; background: #F6F6F4; outline: 1px solid #151515"></video>
+            <figcaption style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 20px; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.65)"><span>SCREEN RECORDING · 1:18</span><span>ONE COMPLETE FLOW THROUGH LIVED</span></figcaption>
+          </figure>
+          <a href="https://des112-f26.github.io/lived/" style="align-self: flex-end; display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: #151515; color: #FFFFFF; font: 600 14px 'Inter Tight', sans-serif; text-decoration: none">Open the live demo ↗</a>
+          <div class="rv" style="border-top: 1px solid #151515; padding-top: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: baseline"><span style="font: 400 clamp(40px, 4vw, 70px)/1 'Instrument Serif', serif">Paint a moment</span><span style="font: 400 11px 'JetBrains Mono', monospace">the painting engine from LIVED, running live</span></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: center">
+            <div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 18px">
+              <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                <sc-for list="{{cats}}" as="k" hint-placeholder-count="7"><button onClick="{{k.pick}}" aria-pressed="{{k.on}}" style="cursor: pointer; display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid {{k.line}}; background: {{k.bg}}; color: {{k.fg}}; font: 500 12px 'Inter Tight', sans-serif"><span style="width: 9px; height: 9px; border-radius: 50%; background: {{k.dot}}"></span>{{k.label}}</button></sc-for>
+              </div>
+              <sc-for list="{{controls}}" as="c" hint-placeholder-count="4">
+                <label style="display: flex; flex-direction: column; gap: 4px"><span style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font: 400 22px/1 'Instrument Serif', serif">{{c.label}}</span><span style="font: 400 10px 'JetBrains Mono', monospace">{{c.means}}</span></span><input type="range" min="0" max="100" value="{{c.v}}" onInput="{{c.set}}"></label>
+              </sc-for>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                <button onClick="{{togglePlanned}}" aria-pressed="{{unplannedOn}}" style="cursor: pointer; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #151515; background: {{unplannedBg}}; color: {{unplannedFg}}; font: 400 11px 'JetBrains Mono', monospace">UNPLANNED</button>
+                <button onClick="{{reseed}}" style="cursor: pointer; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #151515; background: #FFFFFF; font: 400 11px 'JetBrains Mono', monospace">NEW BRUSHWORK ↻</button>
+              </div>
+            </div>
+            <div style="flex: 1 1 240px; display: flex; flex-direction: column; align-items: center; gap: 12px">
+              <div class="pf" style="width: min(290px, 70vw); transform: rotate(-1.5deg)"><canvas data-pt="{{playKey}}" data-hi="1"></canvas></div>
+              <span style="font: 400 10px 'JetBrains Mono', monospace; text-align: center">{{playCaption}}</span>
+            </div>
+          </div>
+          <div class="rv" style="border-top: 1px solid #151515; padding-top: 14px"><span style="font: 400 clamp(40px, 4vw, 70px)/1 'Instrument Serif', serif">Visual identity</span>
+            <div>
+            <button onClick="{{m6T}}" aria-expanded="{{m6E}}" style="cursor: pointer; display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0; border: none; background: none; font: 400 11px 'JetBrains Mono', monospace"><span aria-hidden="true" style="display: inline-flex; width: 22px; height: 22px; border: 1px solid #151515; border-radius: 50%; align-items: center; justify-content: center; transform: rotate({{m6R}}); transition: transform 500ms">+</span>{{m6L}}</button>
+            <sc-if value="{{m6}}" hint-placeholder-val="{{false}}"><div class="enter" style="max-width: 600px; padding-top: 12px; display: flex; flex-direction: column; gap: 14px; font-size: 15px; line-height: 1.6"><p style="margin: 0">The name LIVED shifts the focus away from time as something to be spent or managed and toward time as something to be experienced. It reflects the idea that our lives are shaped not only by elapsed time but by the moments we remember.</p></div></sc-if>
+          </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 56px">
+
+            <div class="rv" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px 40px; align-items: end">
+              <div>
+                <span style="display: block; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.65)">(A) WORDMARK</span>
+                <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 12px">
+                  <div style="flex: 1 1 200px; padding: 30px 24px; outline: 1px solid rgba(21,21,21,0.2); font: 400 clamp(56px, 5vw, 84px)/1 'Instrument Serif', serif">LIVED.</div>
+                  <div style="flex: 1 1 200px; padding: 30px 24px; background: #151515; color: #FFFFFF; font: 400 clamp(56px, 5vw, 84px)/1 'Instrument Serif', serif">LIVED.</div>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.6">Set in Instrument Serif, all capitals, with a full stop. The full stop closes the word the way a moment closes once it has been lived: finished, but kept. The name moves the focus from time as something to spend or manage to time as something experienced.</p>
+            </div>
+
+            <div class="rv" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px 40px; align-items: end">
+              <div>
+                <span style="display: block; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.65)">(B) ICON</span>
+                <div style="margin-top: 14px; display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap"><div aria-hidden="true" style="width: 112px; height: 112px; border-radius: 25px; background: #FFFFFF; box-shadow: 0 1px 6px rgba(0,0,0,0.22); display: flex; align-items: center; justify-content: center; overflow: hidden; flex: 0 0 auto"><span style="font: 400 106px/1 'Instrument Serif', serif; transform: translate(6px, -2px)">L<span style="color: #151515">.</span></span></div><div aria-hidden="true" style="width: 76px; height: 76px; border-radius: 17px; background: #FFFFFF; box-shadow: 0 1px 6px rgba(0,0,0,0.22); display: flex; align-items: center; justify-content: center; overflow: hidden; flex: 0 0 auto"><span style="font: 400 72px/1 'Instrument Serif', serif; transform: translate(4px, -2px)">L<span style="color: #151515">.</span></span></div><div aria-hidden="true" style="width: 52px; height: 52px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 1px 6px rgba(0,0,0,0.22); display: flex; align-items: center; justify-content: center; overflow: hidden; flex: 0 0 auto"><span style="font: 400 49px/1 'Instrument Serif', serif; transform: translate(3px, -1px)">L<span style="color: #151515">.</span></span></div><div aria-hidden="true" style="width: 32px; height: 32px; border-radius: 7px; background: #FFFFFF; box-shadow: 0 1px 6px rgba(0,0,0,0.22); display: flex; align-items: center; justify-content: center; overflow: hidden; flex: 0 0 auto"><span style="font: 400 30px/1 'Instrument Serif', serif; transform: translate(2px, -1px)">L<span style="color: #151515">.</span></span></div></div>
+              </div>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.6">The first letter and its full stop, cut straight from the wordmark and set on white. It stays legible from a home-screen icon down to a browser tab, and it never carries colour of its own.</p>
+            </div>
+
+            <div class="rv">
+              <span style="display: block; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.65)">(C) TYPE</span>
+              <div style="margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0; border-top: 1px solid #151515">
+                <div style="padding: 18px 20px 18px 0"><span style="font: 400 48px/1 'Instrument Serif', serif">Aa <em>Aa</em></span><b style="display: block; margin-top: 10px; font: 500 13px 'Inter Tight', sans-serif">Instrument Serif</b><span style="font-size: 13px; color: rgba(21,21,21,0.75)">Headlines, the wordmark and moment names. Italic for what felt.</span></div>
+                <div style="padding: 18px 20px 18px 0"><span style="font: 500 48px/1 'Inter Tight', sans-serif">Aa</span><b style="display: block; margin-top: 10px; font: 500 13px 'Inter Tight', sans-serif">Inter Tight</b><span style="font-size: 13px; color: rgba(21,21,21,0.75)">Body text, buttons and navigation. Quiet and easy to read.</span></div>
+                <div style="padding: 18px 20px 18px 0"><span style="font: 400 44px/1 'JetBrains Mono', monospace">00:00</span><b style="display: block; margin-top: 10px; font: 500 13px 'Inter Tight', sans-serif">JetBrains Mono</b><span style="font-size: 13px; color: rgba(21,21,21,0.75)">Timestamps, labels and captions: the measured clock, kept small.</span></div>
+              </div>
+            </div>
+
+            <div class="rv">
+              <span style="display: block; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.65)">(D) COLOUR</span>
+              <div style="margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px 40px; align-items: start">
+                <div style="display: flex; gap: 10px">
+                  <div style="flex: 1; height: 120px; padding: 12px; box-sizing: border-box; outline: 1px solid rgba(21,21,21,0.2); display: flex; align-items: flex-end; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em">WHITE · #FFFFFF</div>
+                  <div style="flex: 1; height: 120px; padding: 12px; box-sizing: border-box; background: #151515; color: #FFFFFF; display: flex; align-items: flex-end; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em">INK · #151515</div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 12px">
+                  <p style="margin: 0; font-size: 14.5px; line-height: 1.6">The interface is only white and near-black. The seven kinds of moment each have a colour, but it never appears as a flat button or background. It only shows up inside the paintings.</p>
+                  <div style="display: flex; flex-wrap: wrap; gap: 10px 18px"><span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px"><span style="width: 14px; height: 14px; border-radius: 50%; background: #C46C4A"></span>People</span><span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px"><span style="width: 14px; height: 14px; border-radius: 50%; background: #D4A040"></span>Making</span><span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px"><span style="width: 14px; height: 14px; border-radius: 50%; background: #506EA6"></span>Learning</span><span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px"><span style="width: 14px; height: 14px; border-radius: 50%; background: #686C76"></span>Work &amp; school</span><span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px"><span style="width: 14px; height: 14px; border-radius: 50%; background: #5C8C7A"></span>Outside</span><span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px"><span style="width: 14px; height: 14px; border-radius: 50%; background: #B296B6"></span>Rest</span><span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px"><span style="width: 14px; height: 14px; border-radius: 50%; background: #A09A8F"></span>In between</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rv">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px"><span style="display: block; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.65)">(E) THE PAINTINGS</span><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.65)">DRAWN LIVE BY THE LIVED PAINTING ENGINE</span></div>
+              <p style="margin: 12px 0 0; max-width: 640px; font-size: 14.5px; line-height: 1.6">Every moment becomes a small abstract painting. Nothing is drawn by hand: how a moment felt decides the style, its kind decides the palette, and the time on the clock decides how many layers of paint there are.</p>
+              <div style="margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 26px 22px">
+              <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+                <div class="pf" style="transform: rotate(-1.2deg)"><canvas data-pt="outside|402|0.85|0.3|0.4|4|0|0"></canvas></div>
+                <figcaption><span style="display: block; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.65)">01 · FIELD</span><b style="display: block; margin-top: 2px; font: italic 400 22px/1.1 'Instrument Serif', serif">Felt long</b><span style="display: block; margin-top: 4px; font-size: 13px; line-height: 1.5">Stretched horizontal bands. The longer a moment felt, the more the paint is pulled across.</span></figcaption>
+              </figure>
+              <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+                <div class="pf" style="transform: rotate(0.8deg)"><canvas data-pt="rest|403|0.3|0.3|0.85|4|0|0"></canvas></div>
+                <figcaption><span style="display: block; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.65)">02 · FULL</span><b style="display: block; margin-top: 2px; font: italic 400 22px/1.1 'Instrument Serif', serif">Important</b><span style="display: block; margin-top: 4px; font-size: 13px; line-height: 1.5">Luminous colour that covers the whole surface, lit as if from within.</span></figcaption>
+              </figure>
+              <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+                <div class="pf" style="transform: rotate(-0.6deg)"><canvas data-pt="making|404|0.3|0.85|0.4|4|0|0"></canvas></div>
+                <figcaption><span style="display: block; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.65)">03 · KNIFE</span><b style="display: block; margin-top: 2px; font: italic 400 22px/1.1 'Instrument Serif', serif">Intense</b><span style="display: block; margin-top: 4px; font-size: 13px; line-height: 1.5">Thick palette-knife strokes and raised texture you can almost feel.</span></figcaption>
+              </figure>
+              <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+                <div class="pf" style="transform: rotate(1deg)"><canvas data-pt="learning|405|0.3|0.3|0.4|4|0|0"></canvas></div>
+                <figcaption><span style="display: block; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.65)">04 · BLOCKS</span><b style="display: block; margin-top: 2px; font: italic 400 22px/1.1 'Instrument Serif', serif">Everyday</b><span style="display: block; margin-top: 4px; font-size: 13px; line-height: 1.5">Calm stacked blocks for the ordinary moments that still count.</span></figcaption>
+              </figure>
+              <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+                <div class="pf" style="transform: rotate(-0.9deg)"><canvas data-pt="work|407|0.3|0.3|0.4|3|1|0"></canvas></div>
+                <figcaption><span style="display: block; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.65)">05 · UNPLANNED</span><b style="display: block; margin-top: 2px; font: italic 400 22px/1.1 'Instrument Serif', serif">Unplanned</b><span style="display: block; margin-top: 4px; font-size: 13px; line-height: 1.5">Small scattered marks across the surface when a moment wasn’t planned.</span></figcaption>
+              </figure>
+              <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+                <div class="pf" style="transform: rotate(0.7deg)"><canvas data-pt="people|406|0.4|0.4|0.5|4|0|1"></canvas></div>
+                <figcaption><span style="display: block; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.65)">06 · SEALED</span><b style="display: block; margin-top: 2px; font: italic 400 22px/1.1 'Instrument Serif', serif">Sealed</b><span style="display: block; margin-top: 4px; font-size: 13px; line-height: 1.5">Dark, with a rust seal, until the day it opens for your future self.</span></figcaption>
+              </figure>
+              </div>
+            </div>
+
+            <div class="rv" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px 40px">
+              <div><span style="display: block; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.65)">(F) THE FRAME</span><p style="margin: 10px 0 0; font-size: 14.5px; line-height: 1.6">Every painting sits on a white mat with a soft shadow and a slight tilt, like a print you keep in a drawer. The frame turns a screen into an archive.</p></div>
+              <div><span style="display: block; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.65)">(G) MOTION</span><p style="margin: 10px 0 0; font-size: 14.5px; line-height: 1.6">Slow and quiet. Paintings drift, come into focus when you hover, and soften as memories fade. Nothing blinks, bounces or counts down.</p></div>
+            </div>
+
+            <div class="rv">
+              <span style="display: block; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.65)">(H) DIRECTIONS WE TRIED</span>
+              <div style="margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px">
+                <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+                  <div style="height: 150px; background: #F4F2EE; display: flex; align-items: center; justify-content: center; gap: 14px"><div aria-hidden="true" style="width: 56px; height: 56px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 1px 6px rgba(0,0,0,0.22); display: flex; align-items: center; justify-content: center; overflow: hidden; flex: 0 0 auto"><span style="font: 400 53px/1 'Instrument Serif', serif; transform: translate(3px, -1px)">L<span style="color: #9A5B34">.</span></span></div><span style="font: 400 40px/1 'Instrument Serif', serif">LIVED<span style="color: #9A5B34">.</span></span></div>
+                  <figcaption><b style="font: italic 400 20px 'Instrument Serif', serif">Warm paper</b><span style="display: block; font-size: 13px; line-height: 1.5">The first interface: cream paper with a brown full stop marking everything you could tap. Set aside so the interface could step back and leave colour to the paintings.</span></figcaption>
+                </figure>
+                <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+                  <div style="height: 150px; background: #FFFFFF; outline: 1px solid rgba(21,21,21,0.2); display: flex; flex-direction: column; justify-content: center; padding: 0 18px; gap: 8px; overflow: hidden"><span style="font: 600 46px/0.9 'Inter Tight', sans-serif; letter-spacing: -0.04em; text-transform: uppercase">LIVED</span><span style="height: 12px; width: 70%; background: #FF3B1F"></span></div>
+                  <figcaption><b style="font: italic 400 20px 'Instrument Serif', serif">Brutalist magazine</b><span style="display: block; font-size: 13px; line-height: 1.5">Heavy condensed type in black, white and red, from my Pinterest board. Set aside because colour ended up everywhere instead of in the paintings.</span></figcaption>
+                </figure>
+                <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+                  <div style="height: 150px; background: #151515; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 12px"><span style="font: 500 30px/1 'Inter Tight', sans-serif">lived</span><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(255,255,255,0.7)">0:31:41</span></div>
+                  <figcaption><b style="font: italic 400 20px 'Instrument Serif', serif">Monochrome timer</b><span style="display: block; font-size: 13px; line-height: 1.5">From the Meanwhile version: precise, dark and numerical. It read like a productivity tool, the opposite of LIVED.</span></figcaption>
+                </figure>
+                <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+                  <div style="height: 150px; background: #FFFFFF; outline: 1px solid #151515; display: flex; align-items: center; justify-content: center; gap: 14px"><div aria-hidden="true" style="width: 56px; height: 56px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 1px 6px rgba(0,0,0,0.22); display: flex; align-items: center; justify-content: center; overflow: hidden; flex: 0 0 auto"><span style="font: 400 53px/1 'Instrument Serif', serif; transform: translate(3px, -1px)">L<span style="color: #151515">.</span></span></div><span style="font: 400 40px/1 'Instrument Serif', serif">LIVED.</span></div>
+                  <figcaption><b style="font: italic 400 20px 'Instrument Serif', serif">Final</b><span style="display: block; font-size: 13px; line-height: 1.5">White, near-black and Instrument Serif. Quiet enough that the paintings are the only colour you remember.</span></figcaption>
+                </figure>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <section data-sec="6" class="sec" aria-label="REFLECTION">
+        <div class="sec-hd" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 40px">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font: 400 11px 'JetBrains Mono', monospace">(07) — REFLECTION</span>
+            <span style="font: italic 400 22px/1.1 'Instrument Serif', serif; color: rgba(21,21,21,0.75)">&amp; credits</span>
+          </div>
+          <div class="fl" aria-hidden="true" style="flex: 0 0 auto; width: 110px; transform: rotate(-3deg)"><div class="pf"><canvas data-pt="{{pt7}}"></canvas></div></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 56px">
+          <h3 class="tw" style="margin: 0; font: 400 clamp(50px, 5.6vw, 104px)/0.9 'Instrument Serif', serif; letter-spacing: -0.02em">I came to manage time. <em>I left noticing it.</em></h3>
+          <p style="margin: 0; max-width: 580px; font: 400 22px/1.3 'Instrument Serif', serif">Initially, I approached time as something that could be organized and managed. Through research and experimentation, I became more interested in its subjective nature. I learned that movement, interaction and transformation can communicate ideas that might be difficult to express through text alone.</p>
+          <div style="border-top: 1px solid #151515">
+            <sc-for list="{{refl}}" as="q" hint-placeholder-count="3">
+              <div style="border-bottom: 1px solid #151515">
+                <button class="row" onClick="{{q.toggle}}" aria-expanded="{{q.exp}}" style="cursor: pointer; width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 4px; border: none; background: transparent; text-align: left; transition: background 300ms">
+                  <span style="font: 400 clamp(26px, 2.6vw, 38px)/1 'Instrument Serif', serif">{{q.t}}</span>
+                  <span aria-hidden="true" style="font: 300 30px/1 'Inter Tight', sans-serif; transform: rotate({{q.rot}}); transition: transform 600ms">+</span>
+                </button>
+                <sc-if value="{{q.open}}" hint-placeholder-val="{{false}}"><p class="enter" style="margin: 0; max-width: 600px; padding: 0 4px 24px; font-size: 15px; line-height: 1.6">{{q.body}}</p></sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <div class="rv" style="display: flex; flex-wrap: wrap; gap: 28px; align-items: center; border-top: 1px solid #151515; padding-top: 22px">
+            <button onClick="{{toggleSeal}}" aria-expanded="{{sealOpen}}" aria-label="{{sealAria}}" style="cursor: pointer; flex: 0 0 auto; width: 200px; padding: 0; border: none; background: none; transform: rotate(-2deg)"><div class="pf"><canvas data-pt="{{sealKey}}" data-hi="1"></canvas></div></button>
+            <div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 10px">
+              <span style="font: 400 11px 'JetBrains Mono', monospace">WHAT I WOULD DO NEXT · {{sealState}}</span>
+              <sc-if value="{{sealIsClosed}}" hint-placeholder-val="{{true}}"><p style="margin: 0; font: italic 400 26px/1.2 'Instrument Serif', serif">Sealed for my future self, the way LIVED seals a moment. Tap the painting to open it.</p></sc-if>
+              <sc-if value="{{sealIsOpen}}" hint-placeholder-val="{{false}}"><p class="enter" style="margin: 0; font: 400 24px/1.25 'Instrument Serif', serif">I would conduct usability testing to understand how people interpret the visual representations. I would also explore how memories could change over longer periods of time and how the archive could reflect changing perspectives.</p></sc-if>
+            </div>
+          </div>
+          <dl id="gh" class="rv" style="margin: 20px 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 24px; border-top: 1px solid #151515; padding-top: 18px">
+            <dt style="font: 400 11px 'JetBrains Mono', monospace; padding-top: 3px">DESIGN &amp; DIRECTION</dt><dd style="margin: 0">Abigail Alemayehu</dd>
+            <dt style="font: 400 11px 'JetBrains Mono', monospace; padding-top: 3px">COURSE</dt><dd style="margin: 0">DES 112, UC Davis, Fall 2026</dd>
+            <dt style="font: 400 11px 'JetBrains Mono', monospace; padding-top: 3px">AI TOOLS</dt><dd style="margin: 0">Claude and ChatGPT</dd>
+            <dt style="font: 400 11px 'JetBrains Mono', monospace; padding-top: 3px">LIVE DEMO</dt><dd style="margin: 0"><a href="https://des112-f26.github.io/lived/">des112-f26.github.io/lived ↗</a></dd>
+            <dt style="font: 400 11px 'JetBrains Mono', monospace; padding-top: 3px">GITHUB</dt><dd style="margin: 0"><a href="https://github.com/des112-f26/lived">github.com/des112-f26/lived ↗</a></dd>
+            <dt style="font: 400 11px 'JetBrains Mono', monospace; padding-top: 3px">ARE.NA</dt><dd style="margin: 0"><a href="https://www.are.na/ui-ux-uc-davis-v4s7pns60my/the-art-of-passing">The Art of Passing ↗</a></dd>
+          </dl>
+          <div id="sources" class="rv" style="margin-top: 56px; border-top: 1px solid #151515; padding-top: 18px">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; margin-bottom: 26px">
+              <h3 style="margin: 0; font: 400 clamp(36px, 3.4vw, 56px)/1 'Instrument Serif', serif">Sources</h3>
+              <span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.65)">NUMBERS MATCH THE NOTES THROUGHOUT THE SITE</span>
+            </div>
+            <div style="columns: 2 320px; column-gap: 48px">
+              <div style="break-inside: avoid; margin-bottom: 26px">
+                <span style="display: block; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.65); margin-bottom: 10px">CULTURAL TIME</span>
+                <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">01</span><span><em>Ethiopian Time.</em> Ethiopian Calendar, ethiopianscalendar.com.</span></li>
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">02</span><span>UNESCO Intangible Cultural Heritage. <em>Indigenous festivity dedicated to the dead</em> (Día de los Muertos), Mexico.</span></li>
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">03</span><span>UNESCO. <em>International Day of Nowruz</em>, 21 March.</span></li>
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">04</span><span>Levine, R. V., &amp; Norenzayan, A. (1999). The pace of life in 31 countries. <em>Journal of Cross-Cultural Psychology</em>, 30(2), 178–205.</span></li>
+                </ol>
+              </div>
+              <div style="break-inside: avoid; margin-bottom: 26px">
+                <span style="display: block; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.65); margin-bottom: 10px">INTERVIEWS</span>
+                <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">05</span><span>Conversations with Ebeni, Debo, Nati and Beza, conducted by the author, Fall 2026. Responses reproduced with their names as given.</span></li>
+                </ol>
+              </div>
+              <div style="break-inside: avoid; margin-bottom: 26px">
+                <span style="display: block; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.65); margin-bottom: 10px">VISUAL RESEARCH</span>
+                <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">06</span><span>Alemayehu, A. <em>The Art of Passing.</em> Are.na channel, UI/UX @ UC Davis, 2026. All images below were collected there.</span></li>
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">07</span><span>Marey, É.-J. <em>Man Walking</em> (chronophotograph), 1890–91.</span></li>
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">08</span><span>Muybridge, E. <em>The Horse in Motion</em>, 1878.</span></li>
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">09</span><span>Eliasson, O. <em>Riverbed</em>, 2014. Louisiana Museum of Modern Art, Humlebæk.</span></li>
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">10</span><span>Pettit, D. Star trails photographed from the International Space Station. NASA.</span></li>
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">11</span><span>Kawara, O. <em>Date Paintings</em> (Today series).</span></li>
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">12</span><span>Tree cross-section showing growth rings. Photographer unknown.</span></li>
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">13</span><span>Opałka, R. <em>OPALKA 1965 / 1–∞</em> (detail).</span></li>
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">14</span><span>Rauschenberg, R. <em>Erased de Kooning Drawing</em>, 1953. San Francisco Museum of Modern Art.</span></li>
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">15</span><span>Rotella, M. <em>I due visi</em>, 1962. Décollage on canvas.</span></li>
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">16</span><span>Sugimoto, H. <em>Trylon, New York</em>, 1976, from the <em>Theaters</em> series.</span></li>
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">17</span><span>Eliasson, O. <em>The Weather Project</em>, 2003. Tate Modern, London.</span></li>
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">18</span><span>Sugimoto, H. From the <em>Seascapes</em> series.</span></li>
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">19</span><span>Turrell, J. <em>Dhatu</em>, 2010.</span></li>
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">20</span><span>Slit-scan photo finish, women’s 400 m final, Rio de Janeiro Olympic Games, 2016.</span></li>
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">21</span><span>Eliasson, O. <em>Circle</em>, as titled on Are.na.</span></li>
+                </ol>
+              </div>
+              <div style="break-inside: avoid; margin-bottom: 26px">
+                <span style="display: block; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.65); margin-bottom: 10px">DESIGN REFERENCES</span>
+                <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">22</span><span>Israeli, Y. Portfolio website, home page. Saved to the author’s Pinterest board <em>Art inspiration</em>, a layout reference.</span></li>
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">23</span><span>Studio Olafur Eliasson. <em>Your Uncertain Archive</em>. Named in the LIVED visual identity.</span></li>
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">24</span><span><em>Gugelmann Galaxy</em>. Named in the LIVED visual identity.</span></li>
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">25</span><span>Screenshots of Meanwhile, Shadow Clock, Slow Monument and LIVED: prototypes by the author.</span></li>
+                </ol>
+              </div>
+              <div style="break-inside: avoid; margin-bottom: 26px">
+                <span style="display: block; font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: rgba(21,21,21,0.65); margin-bottom: 10px">TYPE AND TOOLS</span>
+                <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">26</span><span>Instrument Serif, Inter Tight and JetBrains Mono, via Google Fonts.</span></li>
+                  <li style="display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 13.5px; line-height: 1.55"><span style="font: 400 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; padding-top: 3px">27</span><span>Claude (Anthropic) and ChatGPT (OpenAI), used as described in the reflection.</span></li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer style="margin-top: 120px; border-top: 1px solid #151515; padding-top: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 20px">
+        <span style="font: 400 clamp(80px, 14vw, 240px)/0.8 'Instrument Serif', serif; letter-spacing: -0.04em">LIVED.</span>
+        <span style="display: flex; flex-direction: column; gap: 4px; text-align: right"><span style="font: 400 11px 'JetBrains Mono', monospace">YOU SPENT {{clock}} HERE.</span><span style="font: italic 400 22px 'Instrument Serif', serif">How long did it feel?</span><button onClick="{{toTop}}" style="align-self: flex-end; margin-top: 10px; cursor: pointer; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #151515; background: #FFFFFF; font: 400 11px 'JetBrains Mono', monospace">↑ back to the start</button></span>
+      </footer>
+    </main>
+  </div>
+</div>
+</template>
+<script>
+/* Tiny standalone runtime for the LIVED page: renders the template with
+   {{holes}}, <sc-for>, <sc-if> and on* handlers, and keeps the DOM in sync. */
+(function () {
+  'use strict';
+  var VOID = { area: 1, base: 1, br: 1, col: 1, embed: 1, hr: 1, img: 1, input: 1, link: 1, meta: 1, source: 1, track: 1, wbr: 1 };
+  var EVENTS = { onclick: 'click', oninput: 'input', onscroll: 'scroll', onpointermove: 'pointermove', onpointerleave: 'pointerleave', onpointerenter: 'pointerenter', onfocus: 'focus', onchange: 'change', onkeydown: 'keydown' };
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function lookup(path, scopes) {
+    path = path.trim();
+    if (path === 'true') return true; if (path === 'false') return false;
+    if (path === 'null') return null; if (/^-?\d+(\.\d+)?$/.test(path)) return Number(path);
+    if (/^'.*'$|^".*"$/.test(path)) return path.slice(1, -1);
+    var parts = path.split('.');
+    for (var i = scopes.length - 1; i >= 0; i--) {
+      if (scopes[i] && Object.prototype.hasOwnProperty.call(scopes[i], parts[0])) {
+        var v = scopes[i][parts[0]];
+        for (var k = 1; k < parts.length; k++) { if (v == null) return undefined; v = v[parts[k]]; }
+        return v;
+      }
+    }
+    return undefined;
+  }
+  function interp(str, scopes) {
+    return str.replace(/\{\{([^}]*)\}\}/g, function (_, p) { var v = lookup(p, scopes); return v == null ? '' : String(v); });
+  }
+  var WHOLE = /^\s*\{\{([^}]*)\}\}\s*$/;
+
+  function Renderer(root) { this.handlers = []; }
+  Renderer.prototype.node = function (n, scopes, out) {
+    if (n.nodeType === 3) { out.push(esc(interp(n.nodeValue, scopes))); return; }
+    if (n.nodeType !== 1) return;
+    var tag = n.tagName.toLowerCase();
+    if (tag === 'sc-for') {
+      var m = WHOLE.exec(n.getAttribute('list') || ''); var list = m ? lookup(m[1], scopes) : null; var as = n.getAttribute('as') || 'item';
+      if (Array.isArray(list)) for (var i = 0; i < list.length; i++) { var sc = {}; sc[as] = list[i]; sc.$index = i; this.kids(n, scopes.concat([sc]), out); }
+      return;
+    }
+    if (tag === 'sc-if') {
+      var m2 = WHOLE.exec(n.getAttribute('value') || ''); var val = m2 ? lookup(m2[1], scopes) : n.getAttribute('value');
+      if (val) this.kids(n, scopes, out);
+      return;
+    }
+    out.push('<' + tag);
+    for (var a = 0; a < n.attributes.length; a++) {
+      var at = n.attributes[a], name = at.name, v = at.value;
+      if (name.indexOf('hint-') === 0) continue;
+      if (EVENTS[name]) {
+        var mm = WHOLE.exec(v); var fn = mm ? lookup(mm[1], scopes) : null;
+        if (typeof fn === 'function') { this.handlers.push(fn); out.push(' data-ev-' + EVENTS[name] + '="' + (this.handlers.length - 1) + '"'); }
+        continue;
+      }
+      var w = WHOLE.exec(v);
+      if (w) { var rv = lookup(w[1], scopes); if (rv === false || rv == null) { if (name.indexOf('aria-') === 0 || name === 'value') out.push(' ' + name + '="' + esc(rv == null ? '' : rv) + '"'); continue; } if (rv === true) { out.push(' ' + name); continue; } out.push(' ' + name + '="' + esc(rv) + '"'); }
+      else out.push(' ' + name + '="' + esc(v.indexOf('{{') >= 0 ? interp(v, scopes) : v) + '"');
+    }
+    out.push('>');
+    if (VOID[tag]) return;
+    var src = tag === 'template' ? n.content : n;
+    this.kids(src, scopes, out);
+    out.push('</' + tag + '>');
+  };
+  Renderer.prototype.kids = function (n, scopes, out) { for (var c = n.firstChild; c; c = c.nextSibling) this.node(c, scopes, out); };
+
+  function syncAttrs(a, b) {
+    var i, at;
+    var keepSize = a.tagName === 'CANVAS';
+    for (i = a.attributes.length - 1; i >= 0; i--) { at = a.attributes[i]; if (keepSize && (at.name === 'width' || at.name === 'height')) continue; if (!b.hasAttribute(at.name)) a.removeAttribute(at.name); }
+    for (i = 0; i < b.attributes.length; i++) { at = b.attributes[i]; if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value); }
+    if (a.tagName === 'INPUT' && b.hasAttribute('value') && a.value !== b.getAttribute('value') && document.activeElement !== a) a.value = b.getAttribute('value');
+  }
+  function morph(a, b) {
+    var ac = a.firstChild, bc = b.firstChild, next;
+    while (bc) {
+      next = bc.nextSibling;
+      if (!ac) { a.appendChild(bc); bc = next; continue; }
+      var an = ac.nextSibling;
+      if (ac.nodeType !== bc.nodeType || (ac.nodeType === 1 && ac.tagName !== bc.tagName)) { a.replaceChild(bc, ac); }
+      else if (ac.nodeType === 3 || ac.nodeType === 8) { if (ac.nodeValue !== bc.nodeValue) ac.nodeValue = bc.nodeValue; }
+      else { syncAttrs(ac, bc); if (ac.tagName !== 'VIDEO' && ac.tagName !== 'CANVAS') morph(ac, bc); }
+      ac = an; bc = next;
+    }
+    while (ac) { next = ac.nextSibling; a.removeChild(ac); ac = next; }
+  }
+
+  function DCLogic(props) { this.props = props || {}; this.state = {}; }
+  DCLogic.prototype.setState = function (patch) {
+    var p = typeof patch === 'function' ? patch(this.state, this.props) : patch;
+    this.__prev = this.__prev || Object.assign({}, this.state);
+    this.state = Object.assign({}, this.state, p);
+    this.__schedule();
+  };
+  DCLogic.prototype.forceUpdate = function () { this.__prev = this.__prev || Object.assign({}, this.state); this.__schedule(); };
+  window.DCLogic = DCLogic;
+
+  window.__mountDC = function (Component, tplEl, host) {
+    var comp = new Component({});
+    if (!comp.state) comp.state = {};
+    var pending = false, mounted = false, holder = document.createElement('div'), r;
+    function render() {
+      pending = false;
+      r = new Renderer();
+      var out = []; r.kids(tplEl.content, [comp.renderVals() || {}], out);
+      holder.innerHTML = out.join('');
+      morph(host, holder);
+      host.__handlers = r.handlers;
+      var prev = comp.__prev; comp.__prev = null;
+      if (!mounted) { mounted = true; if (comp.componentDidMount) comp.componentDidMount(); }
+      else if (comp.componentDidUpdate) comp.componentDidUpdate(comp.props, prev || comp.state);
+    }
+    comp.__schedule = function () { if (!pending && mounted) { pending = true; Promise.resolve().then(render); } };
+    function dispatch(type) {
+      return function (e) {
+        var attr = 'data-ev-' + type, el = e.target;
+        var direct = type === 'pointerenter' || type === 'pointerleave' || type === 'focus' || type === 'scroll';
+        while (el && el !== host.parentNode) {
+          if (el.nodeType === 1 && el.hasAttribute && el.hasAttribute(attr)) {
+            var fn = host.__handlers[+el.getAttribute(attr)];
+            if (fn) {
+              var cur = el;
+              var ev = new Proxy(e, { get: function (o, k) { if (k === 'currentTarget') return cur; var v = o[k]; return typeof v === 'function' ? v.bind(o) : v; } });
+              fn(ev);
+            }
+            if (direct) return;
+          }
+          if (direct) return;
+          el = el.parentNode;
+        }
+      };
+    }
+    ['click', 'input', 'change', 'pointermove', 'keydown'].forEach(function (t) { host.addEventListener(t, dispatch(t)); });
+    ['pointerenter', 'pointerleave', 'focus', 'scroll'].forEach(function (t) { host.addEventListener(t, dispatch(t), true); });
+    render();
+    return comp;
+  };
+})();
+
+</script>
+<script>
+
+class Component extends DCLogic {
+  constructor(...args) {
+    super(...args);
+    this.state = { iOpen: -1, more: {}, cOpen: -1, rOpen: -1, intro: true, active: 0, prog: 0, secs: 0, hover: -1, open: -1, split: 50, pOpen: -1, flipped: {}, step: 0, cat: 'people', felt: 45, tex: 35, lum: 40, mins: 40, unplanned: false, seed: 21, seal: false };
+    this.craf = 0;
+    this.CC = { people: [196, 108, 74], making: [212, 160, 64], learning: [80, 110, 166], work: [104, 108, 118], outside: [92, 140, 122], rest: [178, 150, 182], between: [160, 154, 143] };
+  }
+  componentDidMount() {
+    setTimeout(() => this.paintAll(), 30); setTimeout(() => this.paintAll(), 400);
+    const rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.introT = setTimeout(() => this.setState({ intro: false }), rm ? 200 : 2100);
+    this.tick = setInterval(() => { if (!this.state.intro) this.setState({ secs: this.state.secs + 1 }); }, 1000);
+  }
+  componentDidUpdate(pp, ps) {
+    this.paintAll(); setTimeout(() => this.paintAll(), 60);
+  }
+  componentWillUnmount() { if (this.craf) cancelAnimationFrame(this.craf); if (this.sraf) cancelAnimationFrame(this.sraf); clearTimeout(this.introT); clearInterval(this.tick); }
+  jump(i) { const el = document.querySelector('[data-sec="' + i + '"]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); if (this.state.intro) this.setState({ intro: false }); }
+  parse(k) { const a = String(k).split('|'); return { cat: a[0], seed: +a[1], felt: +a[2], tex: +a[3], lum: +a[4], layers: +a[5], unplanned: a[6] === '1', sealed: a[7] === '1' }; }
+  paintAll() {
+    document.querySelectorAll('canvas[data-pt]').forEach((cv) => {
+      const k = cv.getAttribute('data-pt'); if (!k || k.indexOf('{') >= 0 || cv._k === k) return;
+      cv._k = k; const p = this.parse(k); if (cv.getAttribute('data-hi')) p.hi = true; else p.mid = true;
+      const img = this.painting(p); cv.width = img.width; cv.height = img.height; cv.getContext('2d').drawImage(img, 0, 0);
+    });
+  }
+  // ---------- the LIVED painting engine (ported from the app) ----------
+  rng(seed) { let s = (Math.abs(Math.floor(seed)) * 9301 + 49297) % 233280; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+  rgb(c, a) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + (a === undefined ? 1 : a) + ')'; }
+  mix(a, b, f) { return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
+  clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  initNoise() {
+    const r = this.rng(7), p = new Uint8Array(512), v = new Float32Array(256);
+    for (let i = 0; i < 256; i++) { p[i] = i; v[i] = r(); }
+    for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)), t = p[i]; p[i] = p[j]; p[j] = t; }
+    for (let i = 0; i < 256; i++) p[i + 256] = p[i];
+    this.perm = p; this.nv = v;
+  }
+  vn(x, y) {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, P = this.perm, V = this.nv;
+    const u = xf * xf * (3 - 2 * xf), w = yf * yf * (3 - 2 * yf), X = xi & 255, Y = yi & 255;
+    const a = V[P[X + P[Y]]], b = V[P[X + 1 + P[Y]]], c = V[P[X + P[Y + 1]]], d = V[P[X + 1 + P[Y + 1]]];
+    return a + (b - a) * u + (c - a) * w + (a - b - c + d) * u * w;
+  }
+  fbm(x, y) { return 0.5 * this.vn(x, y) + 0.25 * this.vn(x * 2.03 + 5.1, y * 2.03 + 1.7) + 0.125 * this.vn(x * 4.1 + 9.3, y * 4.1 + 3.3) + 0.0625 * this.vn(x * 8.2 + 2.2, y * 8.2 + 7.9); }
+  painting(p) {
+    this.pc = this.pc || new Map();
+    const k = [p.hi ? 'H' : p.mid ? 'M' : 'L', p.layers, p.unplanned ? 1 : 0, p.cat, Math.round(p.felt * 20), Math.round(p.tex * 20), Math.round(p.lum * 10), p.seed, p.sealed ? 1 : 0].join('|');
+    let c = this.pc.get(k); if (!c) { c = this.paint(p); this.pc.set(k, c); }
+    return c;
+  }
+  paint(p) {
+    if (!this.perm) this.initNoise();
+    const SC = p.hi ? 2.4 : p.mid ? 1.8 : 1, w = Math.round(150 * SC), h = Math.round(188 * SC), LY = p.layers || 3;
+    const PAL = {
+      people: [[176, 84, 60], [222, 168, 150], [110, 40, 34], [236, 226, 210], [120, 140, 160]],
+      making: [[196, 150, 62], [112, 112, 58], [42, 58, 92], [236, 228, 208], [170, 92, 52]],
+      learning: [[34, 50, 92], [96, 124, 160], [228, 230, 226], [168, 98, 64], [150, 152, 156]],
+      work: [[62, 62, 64], [140, 140, 138], [198, 194, 186], [236, 234, 228], [170, 150, 110]],
+      outside: [[138, 160, 130], [78, 104, 72], [220, 206, 168], [170, 190, 196], [120, 92, 62]],
+      rest: [[170, 150, 180], [226, 196, 186], [240, 232, 222], [140, 110, 130], [140, 170, 168]],
+      between: [[232, 228, 220], [180, 174, 166], [210, 206, 198], [80, 78, 76], [196, 190, 180]]
+    };
+    const sealed = p.sealed, pal = sealed ? [[52, 48, 44], [70, 64, 58], [40, 37, 34], [84, 78, 70], [60, 55, 50]] : (PAL[p.cat] || PAL.between);
+    const r = this.rng(p.seed * 7 + 3), ox = r() * 40, oy = r() * 40;
+    const style = sealed ? 'field' : p.felt > 0.68 ? 'field' : p.tex > 0.62 ? 'knife' : p.lum > 0.62 ? 'full' : (p.seed % 2 ? 'blocks' : 'field');
+    const col = document.createElement('canvas'); col.width = w; col.height = h;
+    const hgt = document.createElement('canvas'); hgt.width = w; hgt.height = h;
+    const c = col.getContext('2d'), g = hgt.getContext('2d');
+    const paper = [238, 234, 226];
+    c.fillStyle = this.rgb(paper); c.fillRect(0, 0, w, h); g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+    const jit = (cc, a) => { const j = 1 + (r() - 0.5) * a; return [cc[0] * j, cc[1] * j, cc[2] * j]; };
+    const rgba = (cc, a) => 'rgba(' + Math.min(255, Math.max(0, cc[0] | 0)) + ',' + Math.min(255, Math.max(0, cc[1] | 0)) + ',' + Math.min(255, Math.max(0, cc[2] | 0)) + ',' + a.toFixed(3) + ')';
+    const brush = (pts, width, cc, alpha, height, edge) => {
+      const n = Math.max(4, Math.min(edge ? 46 : 22, Math.round(width / ((edge ? 0.8 : 1.1) * SC))));
+      for (let b = 0; b < n; b++) {
+        const u = b / (n - 1) - 0.5, off = u * width, a = alpha * (edge ? 0.75 + 0.25 * r() : 0.45 + 0.55 * r());
+        let k = jit(cc, 0.1); if (edge) { const e = Math.pow(Math.abs(u) * 2, 2.2); k = this.mix(this.mix(k, edge[1], Math.max(0, 0.55 - Math.abs(u) * 1.6) * 0.8), edge[0], e * 0.85); }
+        c.strokeStyle = rgba(k, a); c.lineWidth = Math.max(0.7, width / n * (edge ? 2.4 : 1.6)); c.lineCap = 'round';
+        g.strokeStyle = 'rgba(255,255,255,' + (height * (0.4 + 0.6 * r())).toFixed(3) + ')'; g.lineWidth = c.lineWidth;
+        const skip0 = r() < 0.3 ? Math.floor(r() * pts.length * 0.3) : 0, skip1 = pts.length - (r() < 0.5 ? Math.floor(r() * pts.length * 0.25) : 0);
+        c.beginPath(); g.beginPath();
+        for (let q = skip0; q < skip1; q++) { const P = pts[q], N = P[2], X = P[0] + N[0] * off, Y = P[1] + N[1] * off; if (q === skip0) { c.moveTo(X, Y); g.moveTo(X, Y); } else { c.lineTo(X, Y); g.lineTo(X, Y); } }
+        c.stroke(); g.stroke();
+      }
+    };
+    const line = (x0, y0, x1, y1, segs, wob) => {
+      const pts = [], dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+      for (let q = 0; q <= segs; q++) { const f = q / segs, wv = (this.vn(f * 3 + ox, q * 0.1 + oy) - 0.5) * wob; pts.push([x0 + dx * f + nx * wv, y0 + dy * f + ny * wv, [nx, ny]]); }
+      return pts;
+    };
+    let relief = 0.9;
+    if (style === 'field') {
+      const nb = Math.max(2, LY - 1 + Math.floor(r() * 2) + (p.felt > 0.8 ? 1 : 0)), m = (sealed ? 0 : 0.06 + 0.05 * r()) * w;
+      let y = m * 0.8; const avail = h - m * 1.6, hs = []; let tot = 0;
+      for (let k = 0; k < nb; k++) { const v = 0.5 + r() * (1 + p.felt); hs.push(v); tot += v; }
+      const order = [0, 1, 2, 3, 4].sort(() => r() - 0.5);
+      for (let k = 0; k < nb; k++) {
+        const bh = avail * hs[k] / tot, cc = pal[order[k % 5]];
+        c.fillStyle = rgba(cc, 0.92); c.fillRect(m, y + 2 * SC, w - 2 * m, bh - 4 * SC);
+        const rows = Math.round(bh / (3.5 * SC)) + 4;
+        for (let q = 0; q < rows; q++) { const yy = y + (q / rows) * bh + (r() - 0.5) * 3 * SC, x0 = m - r() * 4 * SC, x1 = w - m + r() * 4 * SC; brush(line(x0, yy, x1, yy + (r() - 0.5) * 3 * SC, 14, 3 * SC), (5 + 6 * r()) * SC, jit(cc, 0.18), 0.35, 0.05); }
+        if (k < nb - 1 && r() < 0.55) { const dk = this.mix(pal[order[(k + 2) % 5]], [20, 18, 16], 0.5); brush(line(m, y + bh, w - m, y + bh + (r() - 0.5) * 2 * SC, 20, 2 * SC), (1.6 + 2 * r()) * SC, dk, 0.85, 0.12); }
+        y += bh;
+      }
+      relief = 0.6;
+    } else if (style === 'full') {
+      const order = [0, 1, 2, 3, 4].sort(() => r() - 0.5);
+      c.fillStyle = rgba(pal[order[0]], 1); c.fillRect(0, 0, w, h);
+      const nb = LY + 1 + Math.floor(r() * 2); let y = -4 * SC;
+      for (let k = 0; k < nb; k++) {
+        const cc = pal[order[k % 5]], bh = h / nb * (0.7 + 0.6 * r()), tilt = (r() - 0.5) * 0.18 * h;
+        const x0 = r() < 0.4 ? w * (0.1 + 0.3 * r()) : -6 * SC, x1 = r() < 0.4 ? w * (0.6 + 0.3 * r()) : w + 6 * SC;
+        const rows = Math.round(bh / (3 * SC)) + 3;
+        for (let q = 0; q < rows; q++) { const yy = y + (q / rows) * bh, f0 = (x0 - (r() * 8) * SC), f1 = (x1 + r() * 8 * SC); brush(line(f0, yy + tilt * (f0 / w - 0.5), f1, yy + tilt * (f1 / w - 0.5) + (r() - 0.5) * 3 * SC, 14, 3 * SC), (6 + 7 * r()) * SC, jit(cc, 0.16), 0.55, 0.12); }
+        y += bh * (0.75 + 0.2 * r());
+      }
+      for (let k = 0; k < 7; k++) { const cc = this.mix(pal[order[(k + 2) % 5]], [255, 250, 240], r() < 0.3 ? 0.4 : 0), x = r() * w, yy = r() * h, a = (r() - 0.5) * 0.6, L = (20 + 40 * r()) * SC, Wd = (8 + 12 * r()) * SC; brush(line(x, yy, x + Math.cos(a) * L, yy + Math.sin(a) * L, 10, 2 * SC), Wd, cc, 0.85, 0.3, [this.mix(cc, [30, 26, 22], 0.15), this.mix(cc, [255, 250, 240], 0.12)]); }
+      relief = 0.75;
+    } else if (style === 'knife') {
+      const base = pal[Math.floor(r() * 2)];
+      c.fillStyle = rgba(base, 1); c.fillRect(0, 0, w, h);
+      const n = Math.round((14 + 6 * LY) * (0.7 + 0.5 * p.tex));
+      for (let k = 0; k < n; k++) {
+        const cc = jit(pal[k % 3 === 0 ? Math.floor(r() * 5) : Math.floor(r() * 2)], 0.14);
+        const x = r() * w * 1.1 - w * 0.05, y = r() * h, a = (this.fbm(x / w * 1.2 + ox, y / h * 1.2 + oy) - 0.5) * 1.6 + 0.35, L = (34 + 46 * r()) * SC, Wd = (16 + 18 * r()) * SC;
+        brush(line(x, y, x + Math.cos(a) * L, y + Math.sin(a) * L, 10, 2 * SC), Wd, cc, 0.92, 0.32, [this.mix(cc, [30, 26, 22], 0.18), this.mix(cc, [255, 250, 240], 0.15)]);
+      }
+      relief = 0.8;
+    } else {
+      const nb = Math.max(2, Math.min(5, LY - 1 + Math.floor(r() * 2)));
+      for (let k = 0; k < nb; k++) {
+        const cc = pal[(k + Math.floor(r() * 3)) % 5], bx = w * (0.08 + 0.1 * r()), bw = w * (0.68 + 0.18 * r());
+        const by = h * (0.08 + k * (0.84 / nb)) + (r() - 0.3) * 6 * SC, bh = h * (0.84 / nb) * (0.9 + 0.25 * r());
+        c.fillStyle = rgba(cc, 0.94); c.beginPath();
+        for (let q = 0; q <= 40; q++) { const f = q / 40; c.lineTo(bx + bw * f, by + (this.vn(f * 9 + k, ox) - 0.5) * 4 * SC); }
+        for (let q = 0; q <= 40; q++) { const f = q / 40; c.lineTo(bx + bw + (this.vn(f * 9, oy + k) - 0.5) * 4 * SC, by + bh * f); }
+        for (let q = 40; q >= 0; q--) { const f = q / 40; c.lineTo(bx + bw * f, by + bh + (this.vn(f * 9 + 4, ox + k) - 0.5) * 4 * SC); }
+        c.closePath(); c.fill();
+        for (let q = 0; q < Math.round(bw / (4 * SC)); q++) { const xx = bx + q * 4 * SC + r() * 2 * SC; brush(line(xx, by, xx + (r() - 0.5) * 2 * SC, by + bh, 10, 1.5 * SC), (3 + 4 * r()) * SC, jit(cc, 0.16), 0.3, 0.06); }
+      }
+      const ac = pal[Math.floor(r() * 5)], s = w * (0.07 + 0.05 * r()); c.fillStyle = rgba(this.mix(ac, [20, 20, 20], 0.3), 0.95); c.fillRect(w * (0.3 + 0.4 * r()), h * (0.3 + 0.4 * r()), s, s * (0.8 + 0.5 * r()));
+      for (let k = 0; k < 3; k++) { c.strokeStyle = 'rgba(30,26,22,0.35)'; c.lineWidth = 0.6 * SC; c.beginPath(); const x0 = r() * w, y0 = r() * h; c.moveTo(x0, y0); c.lineTo(x0 + (r() - 0.5) * w * 0.4, y0 + (r() - 0.5) * h * 0.3); c.stroke(); }
+      relief = 0.7;
+    }
+    if (!sealed && p.unplanned) { const dk = this.mix(pal[Math.floor(r() * 5)], [20, 18, 16], 0.35); for (let k = 0; k < 40; k++) { const x = w * (0.2 + 0.6 * r()) + (r() - 0.5) * w * 0.5 * r(), y = h * (0.15 + 0.7 * r()), s2 = (0.5 + 3 * Math.pow(r(), 3)) * SC; c.fillStyle = rgba(dk, 0.85); c.beginPath(); c.arc(x, y, s2, 0, 6.283); c.fill(); g.fillStyle = 'rgba(255,255,255,0.4)'; g.beginPath(); g.arc(x, y, s2, 0, 6.283); g.fill(); } }
+    const ci = c.getImageData(0, 0, w, h), hd = g.getImageData(0, 0, w, h).data, Dd = ci.data;
+    const Hh = new Float32Array(w * h); for (let i = 0; i < w * h; i++) Hh[i] = hd[i * 4] / 255;
+    const depth = relief * (1 + 1.2 * p.tex) / SC, lum = 0.95 + 0.12 * p.lum;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x, gx = (Hh[i + 1] - Hh[i - 1]) * depth, gy = (Hh[i + w] - Hh[i - w]) * depth;
+      const l = this.clamp(1 - gx * 0.8 - gy, 0.6, 1.35), spec = Math.max(0, -gx * 0.6 - gy * 0.8 - 0.3) * 55;
+      const weave = (((x / SC | 0) % 3 === 0) || ((y / SC | 0) % 3 === 0) ? 4 : 0), nz = (r() - 0.5) * 7;
+      for (let ch = 0; ch < 3; ch++) Dd[i * 4 + ch] = this.clamp(Dd[i * 4 + ch] * l * lum + spec - weave + nz, 0, 255);
+    }
+    c.putImageData(ci, 0, 0);
+    if (sealed) {
+      c.strokeStyle = 'rgba(236,232,224,0.85)'; c.lineWidth = 3 * SC;
+      c.beginPath(); c.moveTo(0, h * 0.46); c.lineTo(w, h * 0.54); c.moveTo(w * 0.48, 0); c.lineTo(w * 0.52, h); c.stroke();
+      c.fillStyle = '#B4432C'; c.beginPath(); c.arc(w * 0.5, h * 0.5, 13 * SC, 0, 6.283); c.fill();
+    }
+    return col;
+  }
+
+  renderVals() {
+    const s = this.state, open = s.open, home = open < 0;
+    const SEC = [
+      ['LIVED', 'Introduction', 'rest|11|0.5|0.3|0.8|4|0|0', 'The project in one sentence, with the live demo and the repository.', 'Hero · Wordmark · Icon'],
+      ['The question', 'Measured vs. lived', 'learning|23|0.75|0.3|0.4|3|0|0', 'How do people understand and engage with time? My angle: duration is not the same as meaning.', 'Concept · Audience · Three dimensions'],
+      ['Research', 'People, cultures, Are.na', 'people|35|0.4|0.75|0.5|4|0|0', 'Four interviews, five examples of cultural time and a visual research board, grouped by mood.', 'Interviews · Cultural time · Are.na'],
+      ['Ideas', 'Five sketches', 'making|47|0.3|0.3|0.4|4|0|0', 'Five four-sentence concepts, and the two that combined into LIVED.', 'Concepts · Decision'],
+      ['Process', 'Designing by writing', 'work|59|0.4|0.3|0.7|5|1|0', 'Five versions, each shaped by a prompt, and what changed every time.', 'Prompts · Versions · Iteration'],
+      ['The app', 'Recording & identity', 'outside|71|0.45|0.7|0.6|4|0|0', 'One complete flow, the live demo, the painting engine and the visual identity.', 'Recording · Demo · Identity'],
+      ['Reflection', '& credits', 'between|83|0.8|0.3|0.4|3|0|0', 'What worked, what did not, what comes next and how AI was used.', 'Reflection · Credits · Links']
+    ];
+    const homePos = [[4, 8, 17, -3], [27, 0, 12, 2], [50, 10, 16, -1.5], [76, 2, 14, 3], [14, 50, 14, 2], [40, 46, 18, -2], [70, 52, 13, 1.5]];
+    const clRot = [-14, 9, -5, 16, -10, 6, -18];
+    const anyHot = s.hover >= 0;
+    const items = SEC.map((x, i) => {
+      const hot = s.hover === i, act = open === i;
+      let X, Y, Wd, R, sc, f, op, z;
+      if (home) { const p = homePos[i]; X = p[0]; Y = p[1]; Wd = p[2]; R = p[3]; sc = hot ? 1.06 : 1; f = hot ? 'none' : 'blur(7px)'; op = hot ? 1 : (anyHot ? 0.7 : 0.9); z = hot ? 9 : 1; }
+      else { X = 34 + i * 4.2; Y = (i % 2) * 4 - 4; Wd = act ? 9.5 : 7; R = clRot[i]; sc = 1; f = act || hot ? 'none' : 'blur(2px)'; op = act || hot ? 1 : 0.8; z = act ? 9 : hot ? 8 : 1; }
+      return { num: '0' + (i + 1), title: x[0], pt: x[2], x: X + '%', y: Y + '%', w: Wd + '%', r: R + 'deg', sc: sc, f: f, op: op, z: z, hot: hot && home, lab: home ? 1 : 0, d: (-i * 1.3) + 's',
+        open: () => this.setState({ open: i, hover: -1 }), enter: () => { if (this.state.hover !== i) this.setState({ hover: i }); } };
+    });
+    const index = SEC.map((x, i) => { const on = s.hover === i || open === i; return { num: '0' + (i + 1), title: x[0], sub: x[1], cur: open === i ? 'page' : 'false', col: on || (!anyHot && home) ? '#151515' : 'rgba(21,21,21,0.6)', ul: open === i ? 'underline' : 'none', open: () => this.setState({ open: i, hover: -1 }), enter: () => { if (this.state.hover !== i) this.setState({ hover: i }); } }; });
+    const ci = home ? 0 : open, cur = { num: '0' + (ci + 1), title: SEC[ci][0], desc: SEC[ci][3], meta: 'DES 112 · Fall 2026 · ' + SEC[ci][4] };
+    const pi = (ci + 6) % 7, ni = (ci + 1) % 7;
+    const peopleRaw = [['Debo', '[Who Debo is — age, life stage, context]'], ['Nati', '[Who Nati is — age, life stage, context]'], ['[Participant 3]', '[Name and who they are]'], ['[Participant 4]', '[Name and who they are]'], ['[Participant 5]', '[Name and who they are]']];
+    const people = peopleRaw.map((p, i) => { const o = s.pOpen === i; return { num: '0' + (i + 1), name: p[0], who: p[1], open: o, exp: o ? 'true' : 'false', rot: o ? '45deg' : '0deg', toggle: () => this.setState({ pOpen: o ? -1 : i }) }; });
+    const IQ = ["How would you describe your relationship with time?", "When does time feel like it moves particularly fast or slow?", "How do you decide whether your time has been well spent?", "Do you experience time differently alone versus with other people?", "Can you remember a short experience that had a lasting impact?"];
+    const IV = [["Ebeni", "My brother", "I’m always planning my time, but I’m also kind of tired from thinking about it.", ["I spend a lot of the day thinking about the next part of the day. I’ll be in class thinking about what I’m going to do when I get home, and then I get home and sit on my bed for forty minutes. So I’m always planning my time, but I’m also kind of tired from thinking about it.", "It goes fast when I’m making something and I know what I want to try next. If I’ve got class at two, though, the hour before feels weird. It’s technically free, but in my head I’m already halfway out the door.", "I want to feel like I chose how I spent it. Even if all I did was rest, that can feel good if it’s what I actually wanted.", "I compare myself to people my age a lot. When someone reaches a milestone before me, I start wondering if I’m behind.", "I used to want everything to happen sooner. Now that things are changing faster, I kind of wish some parts would slow down."], "Planning ahead keeps him half in the next part of the day, so time can feel used up before it happens. What makes time feel well spent is choosing it, even when the choice is rest.", "LIVED asks how a moment felt and whether it was planned, not how productive it was. Rest is a kind of moment with its own colour."], ["Debo", "A friend", "Even when I’m making a plan for myself, I’m usually thinking about how it fits around other people.", ["A lot of my time is shared. Even when I’m making a plan for myself, I’m usually thinking about how it fits around other people.", "If I’m juggling a lot, the day goes quickly. If I’m worried about something and there’s nothing I can do yet, everything feels slower.", "I like feeling that I gave something my full attention. It could be a conversation or a task. I get more out of it when I’m actually there mentally.", "I got used to putting my own plans wherever they fit. Sometimes people aren’t even asking me to do that. I just assume their plans come first.", "I leave more room in my day now. I used to plan around how long things should take, which gave me very little room when things went differently."], "Time is shared before it is personal. Worry stretches time out, and full attention, not efficiency, is what makes it feel well spent.", "Time with people is its own kind of moment in LIVED, and a moment is painted by how it felt, not by how long it was supposed to take."], ["Nati", "A friend", "It feels slower when I’m stuck, even if I’ve only been at it for a few minutes.", ["I like structure. I feel more relaxed once I know what needs to happen and when I can stop thinking about it.", "Time goes fast when I can see myself making progress. It feels slower when I’m stuck, even if I’ve only been at it for a few minutes.", "I like ending the day knowing I did what mattered most. I can leave a few things unfinished and still feel good about how I spent it.", "If someone needs something from me, it starts to feel urgent even when they haven’t given me a deadline. I think I put some of that pressure on myself.", "I’ve gotten better at knowing when I work well and when I need a break. I used to think I should be able to focus at any hour if I tried hard enough."], "Structure brings calm. Progress makes time fly and being stuck slows it down, so the clock and the feeling can disagree within minutes.", "LIVED records both: how long a moment lasted on the clock and how long it felt, so the gap between them becomes visible."], ["Beza", "A friend", "A quiet afternoon can go slowly, but I don’t always mind that. It depends on whether I wanted the quiet.", ["I’m less rushed than I used to be. I enjoy having open days, though a few in a row can start to feel a little too open.", "A good conversation goes by quickly. A quiet afternoon can go slowly, but I don’t always mind that. It depends on whether I wanted the quiet.", "Usually it means spending some of it with people I care about. I also enjoy doing ordinary things at my own pace. I don’t need every day to be memorable.", "People sometimes assume that because I have more free time, I’m always available. I used to go along with it. These days I’m more likely to say when it works for me.", "I used to put things off until life got less busy. Now if I want to see someone or do something, I’m more likely to pick a day and make it happen."], "Slow time is not always bad time; it depends on whether it was wanted. Ordinary days at your own pace count, and not every day needs to be memorable.", "In LIVED, rest and in-between moments are painted as carefully as the big ones, and the archive keeps ordinary days too."]];
+    const PP = ['making|201|0.3|0.75|0.5|4|1|0', 'people|202|0.5|0.3|0.4|4|0|0', 'work|203|0.3|0.3|0.4|5|0|0', 'rest|204|0.4|0.3|0.8|3|0|0'], PR = ['-3deg', '2deg', '-1.5deg', '3deg'];
+    const qi = s.qi || 0;
+    const qTabs = IQ.map((q, i) => ({ k: i + 1, on: qi === i ? 'true' : 'false', bg: qi === i ? '#151515' : '#FFFFFF', fg: qi === i ? '#FFFFFF' : '#151515', pick: () => this.setState({ qi: i }) }));
+    const qSets = IQ.map((q, i) => ({ on: qi === i, q: q, cards: IV.map((v, j) => ({ name: v[0], who: v[1].toUpperCase(), a: v[3][i], pt: PP[j], rot: PR[j] })) }));
+    const takeaways = IV.map((v) => ({ name: v[0], learned: v[4], connect: v[5] }));
+    const interviews = IV.map((v, i) => { const o = s.iOpen === i; return { num: '0' + (i + 1), name: v[0], who: v[1], quote: v[2], learned: v[4], connect: v[5], open: o, exp: o ? 'true' : 'false', sign: o ? '−' : '+', answers: v[3].map((a, k) => ({ k: k + 1, q: IQ[k], a: a })), toggle: () => this.setState({ iOpen: o ? -1 : i }) }; });
+    const questions = IQ.map((q, i) => ({ k: i + 1, t: q, n: '(Q' + (i + 1) + ')' }));
+    const themesFound = [
+      { n: '01', a: 'Time is', b: 'emotional.', body: 'Engagement, anxiety and comfort can influence how time feels.' },
+      { n: '02', a: 'Time is', b: 'relational.', body: 'Shared experiences and personal time can carry different kinds of value.' },
+      { n: '03', a: 'Structure provides', b: 'comfort.', body: 'Planning may ease uncertainty, while excessive scheduling can create pressure.' },
+      { n: '04', a: 'Duration does not determine', b: 'value.', body: 'A design hypothesis: the longest experiences are not necessarily the most meaningful.' }
+    ];
+    const culturesRaw = [
+      { num: '01', img: 'assets/culture-1.jpg', alt: 'A clock face whose sky moves from night to dawn to sunset', place: 'Ethiopia', title: 'Time depends on the frame of reference', pt: 'outside|101|0.4|0.3|0.7|3|0|0', rot: '-2deg', dir: 'row', body: 'In Ethiopian everyday timekeeping, the daytime clock cycle is anchored around sunrise, with 7 a.m. conventionally called one o’clock. The same physical moment can have different numerical labels depending on the system used.', link: 'measured time is one representation, not the only way to understand a moment.', src: 'https://www.ethiopianscalendar.com/learn-about-ethiopian-calendar/ethiopian-time', srcLabel: 'ethiopianscalendar.com' },
+      { num: '02', img: 'assets/culture-2.jpg', alt: 'Poster of the 72 microseasons of Japan arranged as a fan', place: 'Japan', title: 'Time through noticing change', pt: 'outside|203|0.3|0.7|0.4|4|0|0', rot: '1.5deg', dir: 'row-reverse', body: 'Japan’s traditional 72 microseasons identify small seasonal changes, such as plants sprouting or insects emerging. Time becomes recognizable through changes in the world rather than dates alone.', link: 'transformation can make time visible, through shifts in form, texture and clarity rather than timestamps.', src: 'https://www.nippon.com/en/articles/-/17201', srcLabel: 'nippon.com' },
+      { num: '03', img: 'assets/culture-3.jpg', alt: 'A Día de los Muertos altar with photographs, candles and marigolds', place: 'Mexico', title: 'Time through remembrance', pt: 'people|305|0.75|0.4|0.5|4|0|0', rot: '-1deg', dir: 'row', body: 'Día de los Muertos, as practiced by Indigenous communities in Mexico, is an annual commemoration of deceased loved ones. Offerings and family rituals help maintain relationships with those who have died.', link: 'the past can stay meaningful without being relived; the archive lets people return without rewriting what happened.', src: 'https://ich.unesco.org/en/RL/day-of-the-dead-heritage-00054', srcLabel: 'ich.unesco.org' },
+      { num: '04', img: 'assets/culture-4.jpg', alt: 'A Nowruz table with sprouted greens, a mirror, tulips and painted eggs', place: 'Nowruz · Iran, Central Asia and beyond', title: 'Time through renewal', pt: 'rest|407|0.4|0.3|0.8|3|0|0', rot: '2deg', dir: 'row-reverse', body: 'Nowruz marks the arrival of spring and is celebrated across diverse communities in Iran, Central Asia and other regions. Family gatherings, visits and rituals mark a transition between the old and the new.', link: 'a recurring date can carry meaning beyond the calendar; revisiting shows how our relationship to the past changes.', src: 'https://www.unesco.org/en/days/nowruz', srcLabel: 'unesco.org' },
+      { num: '05', img: 'assets/culture-5.jpg', alt: 'Crowds crossing a city street, blurred in motion', place: 'Cross-cultural · 31 countries', title: 'Time through social context', pt: 'work|509|0.3|0.2|0.3|5|1|0', rot: '-1.5deg', dir: 'row', body: 'In their 1999 study of cities in 31 countries, Robert Levine and Ara Norenzayan compared walking speed, work speed and public clock accuracy. The pace of everyday life varies across social and economic contexts; these measures describe public behavior, not individual emotional perception.', link: 'don’t assume everyone lives at the same pace; personal input, not a productivity score, should shape each archive.', src: 'https://doi.org/10.1177/0022022199030002003', srcLabel: 'doi.org/10.1177/0022022199030002003' }
+    ];
+    const cultures = culturesRaw.map((c, i) => { const o = s.cOpen === i; return Object.assign({}, c, { open: o, exp: o ? 'true' : 'false', rot2: o ? '45deg' : '0deg', toggle: () => this.setState({ cOpen: o ? -1 : i }) }); });
+    cultures.forEach((c, k) => { const r = [1, 0, 2, 3, 4][k]; c.ref = r; c.hasRef = r > 0; });
+    const reflRaw = [['What worked', 'The relationship between the conceptual foundation and visual direction became a strength of LIVED. Abstract forms offered a way to express an invisible idea, while personal reflection helped distinguish it from a traditional productivity application.'], ['What did not', 'Finding a balance between experimentation and usability was challenging. The conventional reflection form interrupted the immersive visual experience. This encouraged me to explore more engaging ways to ask questions without losing the simplicity of the original design.'], ['How I used AI', 'I used Claude to translate written design instructions into interactive prototypes and refine their functionality. I used ChatGPT to brainstorm concepts, explore research and organize the project narrative. My role involved defining the direction, selecting references, evaluating outcomes and making design decisions through iterative feedback.']];
+    const refl = reflRaw.map((q, i) => { const o = s.rOpen === i; return { t: q[0], body: q[1], open: o, exp: o ? 'true' : 'false', rot: o ? '45deg' : '0deg', toggle: () => this.setState({ rOpen: o ? -1 : i }) }; });
+    const mv = {}; ['m2', 'm3', 'm6'].forEach((k) => { const o = !!s.more[k]; mv[k] = o; mv[k + 'E'] = o ? 'true' : 'false'; mv[k + 'R'] = o ? '45deg' : '0deg'; mv[k + 'L'] = o ? 'Less' : 'Read more'; mv[k + 'T'] = () => { const n = Object.assign({}, this.state.more); n[k] = !n[k]; this.setState({ more: n }); }; });
+    const arena = [{"name": "Transformation", "desc": "Time made visible through change: motion broken into instants, ground reshaped, light dragged into lines.", "count": 4, "tiles": [{"src": "assets/arena-03.jpg", "who": "Étienne-Jules Marey", "title": "Man Walking, chronophotograph, 1890–91", "why": "One step becomes many instants laid over each other. Change is the only proof that time passed.", "src2": "https://www.are.na/block/6709981", "alt": "Overlapping exposures of a walking figure", "w": "200px", "n": "01", "off": "0px", "rot": "0.8deg"}, {"src": "assets/arena-04.jpg", "who": "Eadweard Muybridge", "title": "The Horse in Motion, 1878", "why": "Splitting a gallop into frames shows what the eye can’t hold in a single moment.", "src2": "https://www.are.na/block/3295", "alt": "Twelve frames of a galloping horse", "w": "300px", "n": "02", "off": "34px", "rot": "1.2deg"}, {"src": "assets/arena-05.jpg", "who": "Olafur Eliasson", "title": "Riverbed, 2014", "why": "A landscape moved indoors and slowly reshaped by everyone who walks through it.", "src2": "https://www.are.na/block/6305513", "alt": "Stones and a stream filling white gallery rooms", "w": "300px", "n": "03", "off": "10px", "rot": "0.6deg"}, {"src": "assets/arena-15.jpg", "who": "Don Pettit", "title": "Star trails from the International Space Station", "why": "A long exposure turns minutes of orbit into lines of light, the way LIVED stretches a felt moment.", "src2": "https://www.are.na/block/1332846", "alt": "Curved light trails of stars and cities seen from orbit", "w": "300px", "n": "04", "off": "48px", "rot": "0.8deg"}]}, {"name": "Irreversibility", "desc": "Traces that cannot be undone: layers that build up, marks left behind, days that are kept.", "count": 5, "tiles": [{"src": "assets/arena-02.jpg", "who": "On Kawara", "title": "Date Paintings", "why": "Each painting holds only the day it was made, stored with that day’s newspaper. A day, sealed.", "src2": "https://www.are.na/block/32191281", "alt": "Three date paintings above newspaper clippings", "w": "300px", "n": "05", "off": "0px", "rot": "0.6deg"}, {"src": "assets/arena-06.jpg", "who": "Tree cross-section", "title": "Growth rings", "why": "Every year leaves a ring that stays. Nothing is rewritten, only added.", "src2": "https://www.are.na/block/18340408", "alt": "A cut tree trunk showing its rings", "w": "220px", "n": "06", "off": "34px", "rot": "0.8deg"}, {"src": "assets/arena-07.jpg", "who": "Roman Opalka", "title": "OPALKA 1965 / 1–∞ (detail)", "why": "Counting, painted number by number for years: measured time made physical.", "src2": "https://www.are.na/block/12141350", "alt": "Dense rows of small painted numbers", "w": "300px", "n": "07", "off": "10px", "rot": "1.2deg"}, {"src": "assets/arena-08.jpg", "who": "Robert Rauschenberg", "title": "Erased de Kooning Drawing, 1953", "why": "Erasing leaves a trace. The absence becomes the work, like a memory that fades but stays.", "src2": "https://www.are.na/block/2086424", "alt": "A nearly blank sheet in a gold frame", "w": "180px", "n": "08", "off": "48px", "rot": "0.6deg"}, {"src": "assets/arena-09.jpg", "who": "Mimmo Rotella", "title": "I due visi, 1962 (décollage)", "why": "Torn layers of posters: time builds up and is stripped away, and both leave marks.", "src2": "https://www.are.na/block/49266857", "alt": "Torn poster layers showing two faces", "w": "280px", "n": "09", "off": "18px", "rot": "0.8deg"}]}, {"name": "Subjectivity", "desc": "Time that depends on where you stand: light without edges, a whole film in one frame, the same horizon twice.", "count": 6, "tiles": [{"src": "assets/arena-01.jpg", "who": "Hiroshi Sugimoto", "title": "Theaters, Trylon, New York, 1976", "why": "A whole film exposed in one photograph becomes a blank white screen: an evening, compressed.", "src2": "https://www.are.na/block/7200085", "alt": "A dark cinema with a glowing white screen", "w": "300px", "n": "10", "off": "0px", "rot": "-0.9deg"}, {"src": "assets/arena-10.jpg", "who": "Olafur Eliasson", "title": "The Weather Project, Tate Modern, 2003", "why": "An artificial sun indoors. The light holds one moment of dusk while people below choose how to spend it.", "src2": "https://www.are.na/block/527861", "alt": "Crowd lying beneath a giant glowing sun in a hall", "w": "210px", "n": "11", "off": "34px", "rot": "-1.2deg"}, {"src": "assets/arena-11.jpg", "who": "Hiroshi Sugimoto", "title": "Seascapes", "why": "Sea and sky, nearly the same in every frame, yet each picture is a different moment.", "src2": "https://www.are.na/block/24071061", "alt": "A grey sea dissolving into a foggy horizon", "w": "300px", "n": "12", "off": "10px", "rot": "-0.5deg"}, {"src": "assets/arena-12.jpg", "who": "James Turrell", "title": "Dhatu, 2010", "why": "Light with no edges changes how long a moment seems to last.", "src2": "https://www.are.na/block/224862", "alt": "A figure standing before a field of pink and blue light", "w": "300px", "n": "13", "off": "48px", "rot": "-0.9deg"}, {"src": "assets/arena-13.jpg", "who": "Slit-scan finish photograph", "title": "Women’s 400m final, Rio 2016", "why": "An image made of time, not space: each column is a different instant.", "src2": "https://www.are.na/block/38408865", "alt": "A slit-scan photo finish of runners", "w": "300px", "n": "14", "off": "18px", "rot": "-1.2deg"}, {"src": "assets/arena-14.jpg", "who": "Olafur Eliasson", "title": "Circle", "why": "Mist passing through a ring: the same view, never the same twice.", "src2": "https://www.are.na/block/8734108", "alt": "A steel ring in a garden with drifting mist", "w": "240px", "n": "15", "off": "6px", "rot": "-0.5deg"}]}];
+    arena.forEach((g) => g.tiles.forEach((x) => { x.ref = 6 + parseInt(x.n, 10); }));
+    const ideasRaw = [
+      ['The Digital Hourglass', 'A digital hourglass makes passing time physically visible. Users assign intentions to periods of their day. The interface transforms as time elapses. The experience encourages people to become more conscious of how they spend time.', false],
+      ['Time Without Clocks', 'This concept explores timekeeping through natural processes. Users interact with a landscape that changes with the position of the sun. Environmental changes communicate passing time instead of numerical indicators. The experience reconnects users with natural rhythms.', false],
+      ['The Art of Becoming', 'An interactive environment visualizes time through continuous transformation. Each interaction changes an abstract object. Previous states leave traces that cannot be completely erased. The experience communicates irreversibility through visual change.', false],
+      ['The Shape of Your Time', 'Personal experiences become sculptural visual forms. Users shape an object through duration, perception and significance. Each object represents subjective time. The interface reveals differences between measured and experienced time.', true],
+      ['The Archive of Passing Moments', 'A spatial archive holds personal memories. Each experience exists as an abstract object that users can revisit. Its appearance reflects emotional significance. The archive becomes a visual representation of the moments that have shaped a life.', true]
+    ];
+    const ideaPt = ['between|61|0.8|0.2|0.3|3|0|0', 'between|72|0.3|0.7|0.3|4|0|0', 'between|83|0.4|0.3|0.7|3|1|0', 'making|94|0.3|0.75|0.5|4|0|0', 'learning|105|0.4|0.3|0.8|5|0|0'];
+    const lifts = ['0px', '26px', '8px', '-18px', '14px'];
+    const ideas = ideasRaw.map((d, i) => { const f = !!s.flipped[i]; return { num: '0' + (i + 1), title: d[0], body: d[1], pt: ideaPt[i], tag: d[2] ? 'BECAME LIVED' : 'SKETCH', lift: lifts[i], turn: f ? '180deg' : '0deg', flipped: f ? 'true' : 'false', flipIt: () => { const n = Object.assign({}, this.state.flipped); n[i] = !n[i]; this.setState({ flipped: n }); } }; });
+    const stepsRaw = [["Making time visible", "My first version, Meanwhile, treated time as something to plan. An hourglass drained in real time toward the next event on the schedule, and the header showed how much of the day had already passed. It made time visible, but it also turned the day into a countdown. That pressure was the opposite of what I wanted, so I shifted from managing time toward exploring it."], ["Moving beyond clocks", "Next I took the numbers away. Shadow Clock, inspired by Ethiopian timekeeping that begins the day at sunrise, asks you to drag the sun across a landscape and read the time from a man’s shadow. A message like “meet me when the shadows are shortest” turns telling time into noticing the world. It showed me that time can be read through change rather than digits."], ["Establishing the conceptual foundation", "Slow Monument explored transformation: a seedling grows as you scroll through a day, a week, a year and five years of a small daily habit, and moving the slider redraws the whole future. Building it helped me settle on three guiding principles: transformation, irreversibility and subjectivity. I wanted user interactions to drive change rather than simply play an animation. It also showed me the limit of following one habit; I wanted to hold many different moments."], ["Developing LIVED", "LIVED combined two of my sketches, The Shape of Your Time and The Archive of Passing Moments. Every moment becomes a small abstract painting in a white frame, and the paintings orbit slowly on the home screen, with more significant moments shown larger. My brief defined how perceived duration, emotional significance and memory shape each painting. That way the visuals carry meaning instead of being decoration."], ["Refining the experience", "Feedback said the reflection questionnaire felt too ordinary next to the rest of the site. I rewrote “Capture a moment” as a quiet journal entry. You name the moment, choose how long it lasted and what kind of moment it was, mark it planned or unplanned, and add a reflection or photo. You can also seal it for your future self. The goal was to keep the original simplicity while making reflection feel like part of the experience."]];
+    const PROMPTS = ["Design a mobile time-planning app called Meanwhile. The home screen greets the user by time of day (“Good afternoon, time is moving”) and shows how much of today has already passed. The center of the screen is a large black hourglass whose sand falls in real time toward the next thing on the user’s schedule, with a live countdown underneath. Keep it black, white and grey, with a serif headline and monospace labels, so it feels calm rather than urgent.", "Forget numbers. Build an interactive scene that tells time the way people did before clocks, inspired by Ethiopian timekeeping that starts the day at sunrise. Show an illustrated Ethiopian countryside with a man standing on a path. The user drags the sun across the sky and his shadow moves and shortens with it. A friend sends a message like “Meet me on the path when the shadows are shortest,” and the user has to find that moment by reading the shadow, not a clock.", "I want to show transformation: time becoming visible through slow change. Make a dark, quiet page called Slow Monument. The user picks something to grow (a skill, exercise, reading, making) and sets how many minutes a day. A single seedling stands in the center. As the user scrolls, the plant grows through Today, One day, One week, One month, One year and Five years, with the total hours shown beside each stage. Changing the slider should redraw the whole future.", "Combine two ideas: experiences as sculptural forms, and an archive you can revisit. Call it LIVED. On a white page, every moment the user has lived becomes a small abstract painting in a white frame. The paintings orbit slowly in a loose cluster, and the most significant ones are larger. Show short labels next to a few (“Finished the zine,” “Late talk with Maya on the roof”). Keep the interface white and near-black so the only colour comes from the paintings.", "The reflection questionnaire feels too ordinary next to the rest of the site. Redesign “Capture a moment” so it reads like a quiet journal entry instead of a form:\n— a large serif field to name the moment\n— the date\n— how long it actually lasted, as soft pill buttons\n— what kind of moment it was, where each choice shows its painting colour\n— planned or unplanned\n— a short reflection and an optional photo\n— a choice to seal it for your future self for 1 month, 6 months or 1 year\nKeep it simple and in the same type as the rest of LIVED."];
+    const SHOTS = ['assets/version-1.jpg', 'assets/version-2.jpg', 'assets/version-3.jpg', 'assets/version-4.jpg', 'assets/version-5.jpg'], SALT = ['Version 1: a phone screen with an hourglass countdown and the line Good afternoon, time is moving', 'Version 2: Shadow Clock, an illustrated landscape where you move the sun to tell time by shadows', 'Version 3: Slow Monument, a growing plant showing what a daily habit becomes over days, weeks and years', 'Version 4: LIVED home screen, painted moments orbiting with short labels', 'Version 5: the LIVED Capture a moment form with duration, kind of moment, reflection and seal options'];
+    const steps = stepsRaw.map((st, i) => { const d = i - s.step, on = d === 0; return { i: i, shot: SHOTS[i], alt: SALT[i], prompt: PROMPTS[i], num: '0' + (i + 1), title: st[0], body: st[1], next: i < 4 ? 'led to (0' + (i + 2) + ') ' + stepsRaw[i + 1][0] : 'the LIVED you can try today', active: on, on: on ? 'step' : 'false', op: on ? 1 : 0.35, scrOp: on ? 1 : 0, scrY: on ? '0px' : (d < 0 ? '-24px' : '24px'), hid: on ? 'false' : 'true', bar: i <= s.step ? '#151515' : 'rgba(21,21,21,0.18)', barTxt: on ? '#151515' : 'rgba(21,21,21,0.6)', pick: () => { const n = document.querySelector('[data-step="' + i + '"]'); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'center' }); this.setState({ step: i }); } }; });
+    const catList = [['people', 'People'], ['making', 'Making'], ['learning', 'Learning'], ['work', 'Work & school'], ['outside', 'Outside'], ['rest', 'Rest'], ['between', 'In between']];
+    const cats = catList.map((c) => { const on = s.cat === c[0]; return { label: c[1], dot: this.rgb(this.CC[c[0]]), on: on ? 'true' : 'false', bg: on ? '#151515' : '#FFFFFF', fg: on ? '#FFFFFF' : '#151515', line: on ? '#151515' : 'rgba(21,21,21,0.3)', pick: () => this.setState({ cat: c[0] }) }; });
+    const ctl = (key, label, means) => ({ label: label, means: means, v: s[key], set: (e) => { const v = Number(e.target.value); if (this.craf) cancelAnimationFrame(this.craf); this.craf = requestAnimationFrame(() => { this.craf = 0; const o = {}; o[key] = v; this.setState(o); }); } });
+    const controls = [ctl('felt', 'How long it felt', 'STRETCH OF THE BANDS'), ctl('tex', 'How intense', 'TEXTURE · KNIFE STROKES'), ctl('lum', 'How important', 'LUMINOSITY'), ctl('mins', 'On the clock', 'LAYERS OF PAINT')];
+    const layers = this.clamp(Math.round(1 + Math.log2(Math.max(5, 5 + s.mins * 2.4) / 8)), 2, 6);
+    const playKey = [s.cat, s.seed, (s.felt / 100).toFixed(2), (s.tex / 100).toFixed(2), (s.lum / 100).toFixed(2), layers, s.unplanned ? 1 : 0, 0].join('|');
+    const go = (i) => (e) => { if (e && e.preventDefault) e.preventDefault(); this.jump(i); };
+    const railTop = [0, 9, 24, 50, 63, 76, 90];
+    const rail = SEC.map((x, i) => { const on = s.active === i, past = s.active > i; return { num: '0' + (i + 1), title: x[0], sub: x[1], top: railTop[i] + '%', col: on ? '#151515' : past ? 'rgba(21,21,21,0.75)' : 'rgba(21,21,21,0.5)', dot: on ? '#151515' : '#FFFFFF', sz: on ? '13px' : '9px', cur: on ? 'true' : 'false', go: go(i) }; });
+    const stripW = [9, 6, 17, 11, 13, 22, 8];
+    const strip = SEC.map((x, i) => ({ num: '0' + (i + 1), title: x[0], pt: x[2], w: stripW[i] + '%', r: ((i % 2 ? 1 : -1) * (1 + (i % 3))) + 'deg', d: (-i * 1.3) + 's', go: go(i) }));
+    const ticks = Array.from({ length: 13 }, (_, i) => ({ x: (i / 12 * 100) + '%', lab: i % 3 === 0 ? (i < 10 ? '0' : '') + i + ':00' : '' }));
+    const expSizes = [1, 1.25, 0.82, 1.45, 1, 0.74, 1.12, 1.6, 0.9, 1.3, 1.02];
+    const exp = 'experienced'.split('').map((ch, i) => ({ ch: ch, fs: expSizes[i] + 'em' }));
+    const word = 'LIVED.'.split('').map((ch, i) => ({ ch: ch, d: (120 + i * 110) + 'ms' }));
+    const mm = Math.floor(s.secs / 60), ss = s.secs % 60;
+    const onScroll = (e) => { const el = e.currentTarget || e.target; if (this.sraf || !el) return; this.sraf = requestAnimationFrame(() => { this.sraf = 0; const st = el.scrollTop, vh = el.clientHeight, max = el.scrollHeight - vh; let a = 0; el.querySelectorAll('[data-sec]').forEach((n, i) => { if (n.offsetTop - vh * 0.45 <= st) a = i; }); const pr = max > 0 ? Math.round(st / max * 100) : 0; const er = el.getBoundingClientRect(); let sp = 0; el.querySelectorAll('[data-step]').forEach((n, i) => { if (n.getBoundingClientRect().top - er.top <= vh * 0.5) sp = i; }); if (a !== this.state.active || pr !== this.state.prog || sp !== this.state.step) this.setState({ active: a, prog: pr, step: sp }); }); };
+    return {
+      intro: s.intro, hdrH: s.intro ? '100vh' : '68px', markFs: s.intro ? 'min(26vw, 70vh)' : '34px', markL: s.intro ? '3vw' : '28px', markLs: s.intro ? '-0.045em' : '-0.02em', introOp: s.intro ? 1 : 0, navOp: s.intro ? 0 : 1, skip: () => { if (this.state.intro) this.setState({ intro: false }); },
+      refl: refl, m2: mv.m2, m2E: mv.m2E, m2R: mv.m2R, m2L: mv.m2L, m2T: mv.m2T, m3: mv.m3, m3E: mv.m3E, m3R: mv.m3R, m3L: mv.m3L, m3T: mv.m3T, m6: mv.m6, m6E: mv.m6E, m6R: mv.m6R, m6L: mv.m6L, m6T: mv.m6T,
+      rail: rail, prog: s.prog + '%', strip: strip, ticks: ticks, exp: exp, word: word, clock: (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss, livedCount: '0' + (s.active + 1), onScroll: onScroll, toTop: go(0),
+      pt2: SEC[1][2], pt3: SEC[2][2], pt4: SEC[3][2], pt5: SEC[4][2], pt6: SEC[5][2], pt7: SEC[6][2],
+      isHome: home, isOpen: !home, stageMode: home ? 'is-home' : 'is-open', items: items, index: index, cur: cur,
+      leave: () => { if (this.state.hover !== -1) this.setState({ hover: -1 }); },
+      goHome: () => this.setState({ open: -1, hover: -1 }), openCredits: go(6), openResearch: go(2),
+      prev: go(pi), next: go(ni), prevNum: '0' + (pi + 1), nextNum: '0' + (ni + 1), prevTitle: SEC[pi][0], nextTitle: SEC[ni][0],
+      s1: open === 0, s2: open === 1, s3: open === 2, s4: open === 3, s5: open === 4, s6: open === 5, s7: open === 6,
+      split: s.split, splitPct: s.split + '%', onSplit: (e) => this.setState({ split: Number(e.target.value) }),
+      people: people, questions: questions, interviews: interviews, qTabs: qTabs, qSets: qSets, takeaways: takeaways, qNum: qi + 1, qPrev: () => this.setState({ qi: (qi + 4) % 5 }), qNext: () => this.setState({ qi: (qi + 1) % 5 }), themesFound: themesFound, cultures: cultures, arena: arena, ideas: ideas, steps: steps,
+      cats: cats, controls: controls, playKey: playKey,
+      playCaption: catList.find((c) => c[0] === s.cat)[1].toUpperCase() + ' · FELT ' + s.felt + ' · INTENSITY ' + s.tex + ' · IMPORTANCE ' + s.lum + ' · ' + layers + ' LAYERS' + (s.unplanned ? ' · UNPLANNED' : ''),
+      togglePlanned: () => this.setState({ unplanned: !s.unplanned }), unplannedOn: s.unplanned ? 'true' : 'false', unplannedBg: s.unplanned ? '#151515' : '#FFFFFF', unplannedFg: s.unplanned ? '#FFFFFF' : '#151515',
+      reseed: () => this.setState({ seed: s.seed + 17 }),
+      toggleSeal: () => this.setState({ seal: !s.seal }), sealOpen: s.seal ? 'true' : 'false', sealIsOpen: s.seal, sealIsClosed: !s.seal,
+      sealKey: 'learning|333|0.45|0.4|0.75|4|0|' + (s.seal ? '0' : '1'), sealState: s.seal ? 'OPENED' : 'SEALED', sealAria: s.seal ? 'Seal the painting again' : 'Open the sealed painting'
+    };
+  }
+}
+
+window.__mountDC(Component, document.getElementById('tpl'), document.getElementById('app'));
+</script>
+</body>
+</html>
