@@ -687,7 +687,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #1515
 
   function syncAttrs(a, b) {
     var i, at;
-    for (i = a.attributes.length - 1; i >= 0; i--) { at = a.attributes[i]; if (!b.hasAttribute(at.name)) a.removeAttribute(at.name); }
+    var keepSize = a.tagName === 'CANVAS';
+    for (i = a.attributes.length - 1; i >= 0; i--) { at = a.attributes[i]; if (keepSize && (at.name === 'width' || at.name === 'height')) continue; if (!b.hasAttribute(at.name)) a.removeAttribute(at.name); }
     for (i = 0; i < b.attributes.length; i++) { at = b.attributes[i]; if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value); }
     if (a.tagName === 'INPUT' && b.hasAttribute('value') && a.value !== b.getAttribute('value') && document.activeElement !== a) a.value = b.getAttribute('value');
   }
